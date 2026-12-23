@@ -1,5 +1,8 @@
 import {
   ACESFilmicToneMapping,
+  AdditiveBlending,
+  BufferGeometry,
+  CanvasTexture,
   BoxGeometry,
   Color,
   CylinderGeometry,
@@ -17,6 +20,8 @@ import {
   PMREMGenerator,
   Path,
   PerspectiveCamera,
+  Points,
+  PointsMaterial,
   Scene,
   Shape,
   Vector2,
@@ -170,6 +175,43 @@ function createMedallion() {
   return medallion;
 }
 
+// Polvo dorado que orbita el medallón y pasa por delante y por detrás.
+function createDust() {
+  const spark = document.createElement("canvas");
+  spark.width = 32;
+  spark.height = 32;
+  const context = spark.getContext("2d");
+  if (context) {
+    const glow = context.createRadialGradient(16, 16, 0, 16, 16, 16);
+    glow.addColorStop(0, "rgba(255, 246, 214, 1)");
+    glow.addColorStop(0.3, "rgba(255, 205, 96, 0.7)");
+    glow.addColorStop(1, "rgba(255, 180, 40, 0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, 32, 32);
+  }
+  const positions: number[] = [];
+  for (let index = 0; index < 90; index += 1) {
+    const angle = Math.random() * TURN;
+    const radius = 1.08 + Math.random() * 0.2;
+    positions.push(Math.cos(angle) * radius, (Math.random() - 0.5) * 0.7, Math.sin(angle) * radius);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  const texture = new CanvasTexture(spark);
+  const material = new PointsMaterial({ map: texture, size: 0.055, transparent: true, depthWrite: false, blending: AdditiveBlending });
+  const points = new Points(geometry, material);
+  points.rotation.z = 0.32;
+  points.rotation.x = 0.3;
+  return {
+    points,
+    release: () => {
+      geometry.dispose();
+      texture.dispose();
+      material.dispose();
+    },
+  };
+}
+
 export function mountMedallion(container: HTMLElement, options: MedallionOptions): MedallionHandle {
   const { reduceMotion, onReady, onFail } = options;
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
@@ -199,6 +241,8 @@ export function mountMedallion(container: HTMLElement, options: MedallionOptions
 
   const medallion = createMedallion();
   scene.add(medallion);
+  const dust = createDust();
+  scene.add(dust.points);
 
   const pointer = { x: 0, y: 0 };
   const tilt = { x: 0, y: 0 };
@@ -222,6 +266,7 @@ export function mountMedallion(container: HTMLElement, options: MedallionOptions
     medallion.rotation.y = spin + sway + tilt.x * 0.42;
     medallion.rotation.x = (reduceMotion ? 0.1 : Math.sin(clock * 0.47) * 0.08) + tilt.y * 0.3 + lean;
     medallion.position.y = reduceMotion ? 0 : Math.sin(clock * 0.9) * 0.03;
+    dust.points.rotation.y = clock * 0.22;
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
@@ -367,6 +412,7 @@ export function mountMedallion(container: HTMLElement, options: MedallionOptions
         item.geometry.dispose();
         (item.material as Material).dispose();
       });
+      dust.release();
       environment.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

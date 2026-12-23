@@ -35,6 +35,10 @@ test("publica el portafolio real con sus secciones principales", async () => {
   assert.match(html, /src="\/projects\/family-waffles-pos\/ventas-catalogo\.webp"/);
   assert.match(html, /src="\/projects\/interagro\/inicio-catalogo\.webp"/);
   assert.match(html, /Interagro · Catálogo comercial/);
+  assert.match(html, /Burger House · Kiosco de autoservicio/);
+  assert.match(html, /HelPet · Comunidad animal/);
+  assert.match(html, /IARA · Diseño de autor/);
+  assert.match(html, /id="recorrido"/);
   assert.match(html, /href="https:\/\/github\.com\/Juan-David-Idarraga"/);
   assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/juan-david-idarraga/);
   assert.match(html, /href="https:\/\/fundacion-reiki\.vercel\.app"/);
@@ -77,7 +81,7 @@ test("mantiene disponibles todas las capturas declaradas", async () => {
   );
   const sources = [...captures.matchAll(/src: "([^"]+)"/g)].map((match) => match[1]);
 
-  assert.equal(sources.length, 63);
+  assert.equal(sources.length, 89);
   await Promise.all(
     sources.map((source) => access(new URL(`../public${source}`, import.meta.url))),
   );

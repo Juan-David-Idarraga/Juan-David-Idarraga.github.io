@@ -2,6 +2,7 @@
 
 import {
   type FormEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   useEffect,
   useRef,
@@ -81,6 +82,7 @@ import { CV_PATH, CV_WORD_PATH, WHATSAPP_URL } from "@/lib/constants";
 import type { Project } from "@/types/portfolio";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { Medallion3D } from "@/components/medallion-3d";
+import { OrderJourney } from "@/components/order-journey";
 import { SectionHeading } from "@/components/ui/section-heading";
 
 const sectionIds = navigation.map((item) => item.href.slice(1));
@@ -248,21 +250,14 @@ function ProjectVisual({ project, compact = false }: { project: Project; compact
 
   // Mantengo el mockup como respaldo y muestro mi captura real únicamente cuando terminó de cargar.
   if (project.visual === "mobile") {
+    // En las apps móviles muestro tres pantallas reales dentro de teléfonos en 3D.
     return (
-      <div className={`project-visual project-visual--mobile${compact ? " project-visual--compact" : ""}`} aria-label="Mockup conceptual de una aplicación móvil de datos">
-        <div className="phone-frame phone-frame--back">
-          <span className="phone-notch" />
-          <div className="mobile-chart"><i /><i /><i /><i /><i /></div>
-          <div className="mobile-lines"><span /><span /><span /></div>
-        </div>
-        <div className="phone-frame phone-frame--front">
-          <span className="phone-notch" />
-          <div className="mobile-header"><CircleDot size={13} /> operaciones</div>
-          <strong>Resumen diario</strong>
-          <div className="mobile-metric"><span>Registros</span><b>128</b></div>
-          <div className="mobile-grid"><i /><i /><i /><i /></div>
-        </div>
-        {imageSource ? <Image unoptimized className={`project-capture${imageLoaded ? " loaded" : ""}`} src={imageSource} alt={coverCapture.alt} width={720} height={1440} onLoad={() => setImageLoaded(true)} /> : null}
+      <div className={`project-visual project-visual--phones${compact ? " project-visual--compact" : ""}`}>
+        {project.captures.slice(0, 3).map((capture, index) => (
+          <div className={`phone phone--${["center", "left", "right"][index]}`} key={capture.src}>
+            <Image unoptimized src={capture.src} alt={capture.alt} width={390} height={844} />
+          </div>
+        ))}
       </div>
     );
   }
@@ -270,7 +265,7 @@ function ProjectVisual({ project, compact = false }: { project: Project; compact
   return (
     <div className={`project-visual${compact ? " project-visual--compact" : ""}`} aria-label={`Mockup conceptual de ${project.title}`}>
       <div className="browser-frame">
-        <div className="browser-bar"><i /><i /><i /><span>{project.visual === "pos" ? "operaciones.local" : "fundacion-reiki.local"}</span></div>
+        <div className="browser-bar"><i /><i /><i /><span>{project.slug}</span></div>
         {project.visual === "pos" ? (
           <div className="pos-ui">
             <aside><Box size={17} /><span /><span /><span /><span /></aside>
@@ -293,11 +288,34 @@ function ProjectVisual({ project, compact = false }: { project: Project; compact
   );
 }
 
+// Guardo la posición del mouse en variables CSS para mover la luz y la imagen de la tarjeta.
+function trackPointer(event: ReactPointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width;
+  const y = (event.clientY - bounds.top) / bounds.height;
+  event.currentTarget.style.setProperty("--light-x", `${x * 100}%`);
+  event.currentTarget.style.setProperty("--light-y", `${y * 100}%`);
+  event.currentTarget.style.setProperty("--shift-x", `${(x - 0.5) * 18}px`);
+  event.currentTarget.style.setProperty("--shift-y", `${(y - 0.5) * 12}px`);
+}
+
+const projectFilters: Array<{ label: string; value: Project["visual"] | "all" }> = [
+  { label: "Todos", value: "all" },
+  { label: "Sistemas de venta", value: "pos" },
+  { label: "Sitios y plataformas", value: "web" },
+  { label: "Apps móviles", value: "mobile" },
+];
+
+// La cinta repite solo tecnologías que uso en los proyectos publicados.
+const stackRibbon = Array.from(new Set(projects.flatMap((project) => project.stack)));
+
 function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.article
       className="project-card"
+      onPointerMove={trackPointer}
       initial={reduceMotion ? false : { opacity: 0, y: 90, rotateY: project.visual === "mobile" ? -18 : 18, scale: 0.9, clipPath: "polygon(8% 0, 100% 0, 92% 100%, 0 100%)" }}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, rotateY: 0, scale: 1, clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
       animate={reduceMotion ? { opacity: 1, y: 0, rotateY: 0, scale: 1, clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" } : undefined}
@@ -626,6 +644,8 @@ export function PortfolioSite() {
   const technologiesInView = useSectionVisibility("tecnologias");
   const servicesInView = useSectionVisibility("servicios");
   const methodInView = useSectionVisibility("metodologia");
+  const journeyInView = useSectionVisibility("recorrido");
+  const [projectFilter, setProjectFilter] = useState<Project["visual"] | "all">("all");
   const activeSection = useActiveSection(sectionIds);
   const [menuOpen, setMenuOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
@@ -801,6 +821,10 @@ export function PortfolioSite() {
           <a className="scroll-cue" href="#sobre-mi"><span>Explorar</span><i><ArrowDown size={15} /></i></a>
         </section>
 
+        <div className="stack-ribbon" aria-hidden="true">
+          <div>{[0, 1].map((copy) => <span key={copy}>{stackRibbon.map((item) => <b key={item}>{item}</b>)}</span>)}</div>
+        </div>
+
         <section className="section section--about" id="sobre-mi">
           <div className="section-shell">
             <Reveal><SectionHeading eyebrow="01 · Perfil" title="Ingeniería que entiende la operación" description="No se trata solo de escribir código: se trata de comprender qué debe mejorar y construir la herramienta adecuada." /></Reveal>
@@ -821,14 +845,28 @@ export function PortfolioSite() {
         <section className="section section--projects" id="proyectos">
           <div className="section-shell">
             <Reveal><SectionHeading eyebrow="02 · Trabajo seleccionado" title="Proyectos destacados" description="Soluciones pensadas desde el problema operativo hasta la experiencia final." /></Reveal>
-            <div className="projects-grid">{projects.filter((project) => project.featured).map((project) => <ProjectCard key={project.id} project={project} onOpen={setSelectedProject} />)}</div>
+            <div className="project-filters" role="group" aria-label="Filtrar proyectos">
+              {projectFilters.map((filter) => (
+                <button type="button" key={filter.value} className={filter.value === projectFilter ? "active" : ""} aria-pressed={filter.value === projectFilter} onClick={() => setProjectFilter(filter.value)}>
+                  {filter.label}<span>{filter.value === "all" ? projects.length : projects.filter((project) => project.visual === filter.value).length}</span>
+                </button>
+              ))}
+            </div>
+            <div className="projects-grid">{projects.filter((project) => project.featured && (projectFilter === "all" || project.visual === projectFilter)).map((project) => <ProjectCard key={project.id} project={project} onOpen={setSelectedProject} />)}</div>
             <Reveal className="project-note"><CircleDot size={17} /><p>Cada caso de estudio incluye capturas reales, ordenadas según el recorrido operativo de su sistema.</p></Reveal>
+          </div>
+        </section>
+
+        <section className="section section--journey" id="recorrido">
+          <div className="section-shell">
+            <Reveal><SectionHeading eyebrow="03 · En acción" title="Un pedido, de principio a fin" description="Así se conectan los sistemas de venta que construyo: cada pantalla recibe lo que necesita, sin repetir datos." /></Reveal>
+            <OrderJourney active={journeyInView && pageVisible} />
           </div>
         </section>
 
         <section className="section section--technologies" id="tecnologias">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="03 · Capacidades" title="Stack tecnológico" description="Un ecosistema que se mueve conmigo: cada grupo reúne herramientas que utilizo para resolver una parte distinta del producto." /></Reveal>
+            <Reveal><SectionHeading eyebrow="04 · Capacidades" title="Stack tecnológico" description="Un ecosistema que se mueve conmigo: cada grupo reúne herramientas que utilizo para resolver una parte distinta del producto." /></Reveal>
             <Reveal className="technology-showcase">
               <div className="technology-showcase__ambient" aria-hidden="true"><i /><i /><i /></div>
               <div className="technology-showcase__header">
@@ -894,7 +932,7 @@ export function PortfolioSite() {
 
         <section className="section section--services" id="servicios">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="04 · Servicios" title="Soluciones que puedo desarrollar" description="Selecciona una para ver qué resuelve y en qué tipo de negocio se aplica." /></Reveal>
+            <Reveal><SectionHeading eyebrow="05 · Servicios" title="Soluciones que puedo desarrollar" description="Selecciona una para ver qué resuelve y en qué tipo de negocio se aplica." /></Reveal>
             <div className="service-experience">
               <div className="service-experience__texture" aria-hidden="true"><span /><span /><span /><i /><i /><i /></div>
               <div className="service-vault">
@@ -964,7 +1002,7 @@ export function PortfolioSite() {
 
         <section className="section section--method" id="metodologia">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="05 · Valor diferencial" title="Operaciones potenciadas con inteligencia" description="Combino comprensión del negocio, automatización e inteligencia artificial para acortar tiempos, reducir trabajo manual y transformar datos dispersos en decisiones útiles." /></Reveal>
+            <Reveal><SectionHeading eyebrow="06 · Valor diferencial" title="Operaciones potenciadas con inteligencia" description="Combino comprensión del negocio, automatización e inteligencia artificial para acortar tiempos, reducir trabajo manual y transformar datos dispersos en decisiones útiles." /></Reveal>
             <Reveal className="ai-differentiator">
               <div className="ai-differentiator__content">
                 <div className="oracle-badge"><Sparkles size={16} /><span>{certifications[0].issuer}</span><b>{certifications[0].name}</b></div>
@@ -1007,7 +1045,7 @@ export function PortfolioSite() {
 
         <section className="section section--contact" id="contacto">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="06 · Contacto" title="Hablemos de tu proyecto" description="Si tienes un proyecto en mente o buscas un desarrollador comprometido, analítico y resolutivo, conversemos." /></Reveal>
+            <Reveal><SectionHeading eyebrow="07 · Contacto" title="Hablemos de tu proyecto" description="Si tienes un proyecto en mente o buscas un desarrollador comprometido, analítico y resolutivo, conversemos." /></Reveal>
             <div className="contact-layout">
               <Reveal className="contact-cards">
                 <a href={`mailto:${contactInfo.email}`} className="contact-card"><span><Mail size={20} /></span><div><small>Correo</small><b>{contactInfo.email}</b></div><ArrowRight size={17} /></a>
