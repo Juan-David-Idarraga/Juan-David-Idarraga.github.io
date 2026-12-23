@@ -81,7 +81,7 @@ test("mantiene disponibles todas las capturas declaradas", async () => {
   );
   const sources = [...captures.matchAll(/src: "([^"]+)"/g)].map((match) => match[1]);
 
-  assert.equal(sources.length, 89);
+  assert.equal(sources.length, 91);
   await Promise.all(
     sources.map((source) => access(new URL(`../public${source}`, import.meta.url))),
   );
