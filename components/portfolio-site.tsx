@@ -72,6 +72,7 @@ import {
   personalInfo,
   principles,
   processSteps,
+  professionalLinks,
   projects,
   services,
   technologies,
@@ -79,6 +80,7 @@ import {
 import { CV_PATH, CV_WORD_PATH, WHATSAPP_URL } from "@/lib/constants";
 import type { Project } from "@/types/portfolio";
 import { useActiveSection } from "@/hooks/use-active-section";
+import { Medallion3D } from "@/components/medallion-3d";
 import { SectionHeading } from "@/components/ui/section-heading";
 
 const sectionIds = navigation.map((item) => item.href.slice(1));
@@ -129,6 +131,7 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
       className={`reveal-shell ${className}`}
       initial={reduceMotion ? false : { opacity: 0, y: 56, rotateX: -11, scale: 0.94, clipPath: "inset(16% 7% 16% 7% round 28px)" }}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, rotateX: 0, scale: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" }}
+      animate={reduceMotion ? { opacity: 1, y: 0, rotateX: 0, scale: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" } : undefined}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ type: "spring", stiffness: 105, damping: 18, mass: 0.85 }}
     >
@@ -297,6 +300,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
       className="project-card"
       initial={reduceMotion ? false : { opacity: 0, y: 90, rotateY: project.visual === "mobile" ? -18 : 18, scale: 0.9, clipPath: "polygon(8% 0, 100% 0, 92% 100%, 0 100%)" }}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, rotateY: 0, scale: 1, clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
+      animate={reduceMotion ? { opacity: 1, y: 0, rotateY: 0, scale: 1, clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" } : undefined}
       viewport={{ once: true, amount: 0.18 }}
       whileHover={reduceMotion ? undefined : { y: -9, rotateX: 1.5, scale: 1.008 }}
       transition={{ type: "spring", stiffness: 100, damping: 17, mass: 0.9 }}
@@ -317,9 +321,16 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
           </div>
         ) : null}
         <div className="project-card__actions">
-          <button className="text-button" type="button" onClick={() => onOpen(project)}>
-            Ver caso de estudio <ArrowRight size={16} />
-          </button>
+          <div className="project-card__links">
+            {project.demoUrl ? (
+              <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">
+                Ver sitio en vivo <ExternalLink size={16} />
+              </a>
+            ) : null}
+            <button className="text-button" type="button" onClick={() => onOpen(project)}>
+              Ver caso de estudio <ArrowRight size={16} />
+            </button>
+          </div>
           <span className="project-availability">
             {project.private ? <><LockKeyhole size={14} /> Código privado</> : null}
             {!project.demoUrl ? <><Gauge size={14} /> En desarrollo</> : null}
@@ -461,7 +472,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             {project.features.map((feature) => <span key={feature}><Check size={15} />{feature}</span>)}
           </div>
           <div className="modal-actions">
-            {project.demoUrl ? <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">Abrir demo <ExternalLink size={16} /></a> : <span className="button button--disabled"><Gauge size={16} /> En desarrollo</span>}
+            {project.demoUrl ? <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">Ver sitio en vivo <ExternalLink size={16} /></a> : <span className="button button--disabled"><Gauge size={16} /> En desarrollo</span>}
             {project.codeUrl ? <a className="button button--ghost" href={project.codeUrl} target="_blank" rel="noreferrer">Ver código <Code2 size={16} /></a> : <span className="button button--disabled"><LockKeyhole size={16} /> Código privado</span>}
           </div>
         </div>
@@ -626,8 +637,6 @@ export function PortfolioSite() {
   const [techPaused, setTechPaused] = useState(false);
   const [serviceIndex, setServiceIndex] = useState(0);
   const [serviceDirection, setServiceDirection] = useState(1);
-  const [serviceUnlockedCount, setServiceUnlockedCount] = useState(1);
-  const [serviceSequenceStarted, setServiceSequenceStarted] = useState(false);
   const [servicePaused, setServicePaused] = useState(false);
   const [processStepIndex, setProcessStepIndex] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -658,30 +667,13 @@ export function PortfolioSite() {
   }, [pageVisible, reduceMotion, techPaused, technologiesInView]);
 
   useEffect(() => {
-    if (!serviceSequenceStarted || !servicesInView || !pageVisible || serviceUnlockedCount >= services.length) return;
-    const timeout = window.setTimeout(() => {
-      if (reduceMotion) {
-        setServiceUnlockedCount(services.length);
-        return;
-      }
-      setServiceDirection(1);
-      setServiceUnlockedCount((value) => {
-        const next = Math.min(value + 1, services.length);
-        setServiceIndex(next - 1);
-        return next;
-      });
-    }, reduceMotion ? 0 : 9000);
-    return () => window.clearTimeout(timeout);
-  }, [pageVisible, reduceMotion, serviceSequenceStarted, serviceUnlockedCount, servicesInView]);
-
-  useEffect(() => {
-    if (reduceMotion || servicePaused || !pageVisible || !servicesInView || serviceUnlockedCount < services.length) return;
+    if (reduceMotion || servicePaused || !pageVisible || !servicesInView) return;
     const interval = window.setInterval(() => {
       setServiceDirection(1);
       setServiceIndex((value) => (value + 1) % services.length);
     }, 10000);
     return () => window.clearInterval(interval);
-  }, [pageVisible, reduceMotion, servicePaused, serviceUnlockedCount, servicesInView]);
+  }, [pageVisible, reduceMotion, servicePaused, servicesInView]);
 
   useEffect(() => {
     if (reduceMotion || !pageVisible || !methodInView) return;
@@ -739,15 +731,13 @@ export function PortfolioSite() {
   };
 
   const changeService = (nextIndex: number) => {
-    if (nextIndex >= serviceUnlockedCount) return;
     setServiceDirection(nextIndex >= serviceIndex ? 1 : -1);
     setServiceIndex(nextIndex);
   };
 
   const stepService = (direction: number) => {
-    const available = Math.max(serviceUnlockedCount, 1);
     setServiceDirection(direction);
-    setServiceIndex((value) => (value + direction + available) % available);
+    setServiceIndex((value) => (value + direction + services.length) % services.length);
   };
 
   return (
@@ -800,7 +790,7 @@ export function PortfolioSite() {
             <motion.div className="hero__visual" initial={reduceMotion ? false : { opacity: 0, scale: 0.92, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.25 }}>
               <div className="orbital-system">
                 <span className="orbit orbit--one" /><span className="orbit orbit--two" /><span className="orbit orbit--three" />
-                <div className="hero-brand"><BrandMark /></div>
+                <div className="hero-brand"><Medallion3D active={heroInView && pageVisible} reduceMotion={Boolean(reduceMotion)} fallback={<BrandMark />} /></div>
                 <div className="orbit-tag orbit-tag--top"><Network size={15} /><span>Arquitectura<b>Escalable</b></span></div>
                 <div className="orbit-tag orbit-tag--right"><Database size={15} /><span>Datos<b>Conectados</b></span></div>
                 <div className="orbit-tag orbit-tag--bottom"><ClipboardCheck size={15} /><span>Operación<b>Controlada</b></span></div>
@@ -904,38 +894,33 @@ export function PortfolioSite() {
 
         <section className="section section--services" id="servicios">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="04 · Servicios" title="Soluciones que puedo desarrollar" description="Cada capacidad se desbloquea como parte de un sistema: selecciona una para descubrir cómo puede transformar una operación real." /></Reveal>
-            <motion.div
-              className="service-experience"
-              onViewportEnter={() => setServiceSequenceStarted(true)}
-              viewport={{ once: true, amount: 0.2 }}
-            >
+            <Reveal><SectionHeading eyebrow="04 · Servicios" title="Soluciones que puedo desarrollar" description="Selecciona una para ver qué resuelve y en qué tipo de negocio se aplica." /></Reveal>
+            <div className="service-experience">
               <div className="service-experience__texture" aria-hidden="true"><span /><span /><span /><i /><i /><i /></div>
               <div className="service-vault">
-                <div className="service-vault__header"><span>Archivo de capacidades</span><strong>{serviceUnlockedCount}/{services.length} desbloqueadas</strong></div>
-                <div className="service-vault__rail" role="list" aria-label="Servicios disponibles">
+                <div className="service-vault__header"><span>Servicios</span><strong>{services.length} disponibles</strong></div>
+                <div className="service-vault__rail" role="group" aria-label="Servicios disponibles">
                   {services.map((service, index) => {
                     const Icon = serviceIcons[service.icon] || Layers3;
-                    const unlocked = index < serviceUnlockedCount;
                     const active = index === serviceIndex;
                     return (
                       <motion.button
                         type="button"
-                        role="listitem"
                         key={service.name}
-                        className={`${unlocked ? "unlocked" : "locked"}${active ? " active" : ""}`}
+                        className={active ? "active" : ""}
                         onClick={() => changeService(index)}
-                        disabled={!unlocked}
-                        aria-label={`${service.name}${unlocked ? "" : " — bloqueado"}`}
+                        aria-label={service.name}
+                        aria-pressed={active}
                         initial={reduceMotion ? false : { opacity: 0, scale: 0.55, rotateZ: -12 }}
-                        animate={unlocked ? { opacity: 1, scale: 1, rotateZ: 0 } : { opacity: 0.34, scale: 0.86, rotateZ: 0 }}
+                        whileInView={{ opacity: 1, scale: 1, rotateZ: 0 }}
+                        viewport={{ once: true }}
                         transition={{ type: "spring", stiffness: 280, damping: 17, delay: reduceMotion ? 0 : index * 0.035 }}
-                        whileHover={unlocked && !reduceMotion ? { scale: 1.06, rotateZ: index % 2 ? 1.5 : -1.5 } : undefined}
+                        whileHover={!reduceMotion ? { scale: 1.06, rotateZ: index % 2 ? 1.5 : -1.5 } : undefined}
                       >
                         <span className="service-vault__number">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="service-vault__icon">{unlocked ? <Icon size={19} /> : <LockKeyhole size={16} />}</span>
+                        <span className="service-vault__icon"><Icon size={19} /></span>
                         <span className="service-vault__name">{service.name}</span>
-                        <span className="service-vault__state">{unlocked ? <Check size={13} /> : <LockKeyhole size={12} />}</span>
+                        <span className="service-vault__state"><Check size={13} /></span>
                       </motion.button>
                     );
                   })}
@@ -955,14 +940,14 @@ export function PortfolioSite() {
                     <div className="service-spotlight__scan" aria-hidden="true" />
                     <div className="service-spotlight__top">
                       <motion.span className="service-spotlight__icon" initial={reduceMotion ? false : { rotate: -180, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 180, damping: 13, delay: 0.18 }}><ActiveServiceIcon size={34} /></motion.span>
-                      <div><small>Capacidad {String(serviceIndex + 1).padStart(2, "0")}</small><span><Check size={13} /> Desbloqueada</span></div>
+                      <div><small>Capacidad {String(serviceIndex + 1).padStart(2, "0")}</small><span><Check size={13} /> Disponible</span></div>
                     </div>
                     <motion.h3 initial={reduceMotion ? false : { opacity: 0, x: -45 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>{activeService.name}</motion.h3>
                     <motion.p className="service-spotlight__description" initial={reduceMotion ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>{activeService.description}</motion.p>
                     <div className="service-spotlight__application"><span>Aplicación real</span><p>{activeService.application}</p></div>
                     <div className="service-spotlight__actions">
                       <a className="button button--gold" href="#contacto">Iniciar proyecto <ArrowRight size={16} /></a>
-                      <span>{servicePaused ? "Exploración pausada" : serviceUnlockedCount < services.length ? "Desbloqueando capacidades…" : "Exploración automática activa"}</span>
+                      <span>{servicePaused ? "Exploración pausada" : "Exploración automática activa"}</span>
                     </div>
                   </motion.article>
                 </AnimatePresence>
@@ -973,7 +958,7 @@ export function PortfolioSite() {
                   <button type="button" onClick={() => stepService(1)} aria-label="Servicio siguiente"><ChevronRight size={18} /></button>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -1029,6 +1014,9 @@ export function PortfolioSite() {
                 <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`} className="contact-card"><span><Phone size={20} /></span><div><small>Teléfono</small><b>{contactInfo.phone}</b></div><ArrowRight size={17} /></a>
                 <div className="contact-card"><span><MapPin size={20} /></span><div><small>Ubicación</small><b>{contactInfo.location}</b></div><CircleDot size={17} /></div>
                 <a href={contactInfo.instagramUrl} target="_blank" rel="noreferrer" className="contact-card contact-card--instagram"><span><Camera size={20} /></span><div><small>Instagram</small><b>@emocionalj</b></div><ExternalLink size={17} /></a>
+                {professionalLinks.map((link) => (
+                  <a href={link.href} target="_blank" rel="noreferrer" className="contact-card" key={link.label}><span>{link.label === "GitHub" ? <Code2 size={20} /> : <BriefcaseBusiness size={20} />}</span><div><small>{link.label}</small><b>{link.handle}</b></div><ExternalLink size={17} /></a>
+                ))}
                 <div className="contact-quick"><a className="button button--whatsapp" href={WHATSAPP_URL} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp</a><button className="button button--ghost" type="button" onClick={copyEmail}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? "Copiado" : "Copiar correo"}</button></div>
               </Reveal>
               <Reveal><ContactForm /></Reveal>
@@ -1040,7 +1028,7 @@ export function PortfolioSite() {
       <footer className="site-footer">
         <div className="footer-brand"><BrandMark compact /><div><b>Juan David Idarraga Bolaños</b><span>Tecnología aplicada a problemas reales.</span></div></div>
         <nav aria-label="Navegación del pie">{navigation.slice(0, 5).map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
-        <div className="footer-meta"><span>© {new Date().getFullYear()} Juan David Idarraga</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a></div>
+        <div className="footer-meta"><span>© {new Date().getFullYear()} Juan David Idarraga</span><span className="footer-social">{professionalLinks.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a></div>
       </footer>
 
       <AnimatePresence>

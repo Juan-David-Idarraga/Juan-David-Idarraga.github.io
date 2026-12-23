@@ -1,5 +1,5 @@
 import { PortfolioSite } from "@/components/portfolio-site";
-import { personalInfo } from "@/data/portfolio";
+import { personalInfo, professionalLinks } from "@/data/portfolio";
 import { SITE_URL } from "@/lib/constants";
 
 export default function Home() {
@@ -10,11 +10,12 @@ export default function Home() {
       "@context": "https://schema.org",
       "@type": "Person",
       name: personalInfo.name,
-      jobTitle: ["Ingeniero de Software", "Desarrollador Full-Stack y Móvil", "Analista de Datos"],
+      jobTitle: ["Desarrollador Full-Stack y Móvil", "Analista de Datos"],
       email: "mailto:tecnologyofjota@gmail.com",
       address: { "@type": "PostalAddress", addressLocality: "Santiago", addressCountry: "CL" },
       knowsAbout: ["Sistemas POS", "Desarrollo web", "Aplicaciones móviles", "Bases de datos", "Análisis de datos"],
       url: SITE_URL,
+      sameAs: professionalLinks.map((link) => link.href),
     },
     {
       "@context": "https://schema.org",

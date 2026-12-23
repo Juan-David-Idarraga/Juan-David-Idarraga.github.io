@@ -35,6 +35,11 @@ test("publica el portafolio real con sus secciones principales", async () => {
   assert.match(html, /src="\/projects\/family-waffles-pos\/ventas-catalogo\.webp"/);
   assert.match(html, /src="\/projects\/interagro\/inicio-catalogo\.webp"/);
   assert.match(html, /Interagro · Catálogo comercial/);
+  assert.match(html, /href="https:\/\/github\.com\/Juan-David-Idarraga"/);
+  assert.match(html, /href="https:\/\/www\.linkedin\.com\/in\/juan-david-idarraga/);
+  assert.match(html, /href="https:\/\/fundacion-reiki\.vercel\.app"/);
+  assert.match(html, /class="medallion"/);
+  assert.doesNotMatch(html, /Ingeniero de Software|— bloqueado/);
   assert.doesNotMatch(html, /_vinext\/image[^"']*bus-del-sabor/);
   assert.doesNotMatch(html, /Codex is working|Your site is taking shape|codex-preview/i);
 });

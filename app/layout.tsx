@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const title = "Juan David Idarraga Bolaños | Ingeniero de Software y Desarrollador Full-Stack";
+const title = "Juan David Idarraga Bolaños | Desarrollador Full-Stack y Móvil";
 const description = "Portafolio profesional de Juan David Idarraga, desarrollador de software especializado en sistemas POS, plataformas web, aplicaciones móviles, bases de datos, operaciones empresariales y análisis de datos.";
 
 export const metadata: Metadata = {

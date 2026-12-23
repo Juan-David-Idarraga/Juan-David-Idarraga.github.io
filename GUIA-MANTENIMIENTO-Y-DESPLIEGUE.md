@@ -8,7 +8,7 @@
 | Proyectos | Arreglo `projects` de `data/portfolio.ts` |
 | Orden, título y descripción de cada captura | `data/project-captures.ts` |
 | Capturas | `public/projects/<nombre-del-proyecto>/` |
-| Logo | `public/brand/logo-juan-david.png` |
+| Logo | `public/brand/logo-juan-david.webp` |
 | Currículum | `public/documents/cv-juan-david-idarraga.pdf` |
 | Colores, tamaños y responsive | `app/globals.css` |
 | Textos para Google y redes sociales | `app/layout.tsx` |

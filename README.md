@@ -18,7 +18,8 @@ npm run build
 
 ## Recursos del portafolio
 
-- Logo real: `public/brand/logo-juan-david.png`. Mientras no exista, el sitio muestra un monograma tipográfico accesible.
+- Logo real: `public/brand/logo-juan-david.webp`. Mientras no exista, el sitio muestra un monograma tipográfico accesible.
+- Medallón 3D de la portada: `lib/medallion-scene.ts` (escena), `components/medallion-3d.tsx` (carga y respaldo) y `data/emblem.ts` (contornos del logo).
 - CV: `public/documents/cv-juan-david-idarraga.pdf`. El modal detecta su ausencia y ofrece contacto por correo.
 - Capturas: cada proyecto guarda sus imágenes públicas en `public/projects/<proyecto>/`.
 - Recorridos y textos de cada captura: `data/project-captures.ts`.

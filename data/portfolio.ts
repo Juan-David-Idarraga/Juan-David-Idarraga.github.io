@@ -4,6 +4,7 @@ import type {
   Language,
   NavigationItem,
   PersonalInfo,
+  ProfessionalLink,
   Project,
   Service,
   SocialLink,
@@ -22,7 +23,6 @@ export const personalInfo: PersonalInfo = {
   name: "Juan David Idarraga Bolaños",
   eyebrow: "Hola, soy",
   professions: [
-    "Ingeniero de Software",
     "Desarrollador Full-Stack & Móvil",
     "Analista de Datos",
     "Consultor de Tecnología"
@@ -35,7 +35,7 @@ export const personalInfo: PersonalInfo = {
   ],
   differentiator:
     "No diseño sistemas desde una perspectiva solamente técnica. Comprendo la lógica del negocio, los procesos diarios, los puntos de fricción y las necesidades reales de los usuarios.",
-  logoPath: "/brand/logo-juan-david.png",
+  logoPath: "/brand/logo-juan-david.webp",
 };
 
 export const navigation: NavigationItem[] = [
@@ -50,8 +50,11 @@ export const navigation: NavigationItem[] = [
 export const socialLinks: SocialLink[] = [
   { label: "Correo", href: "mailto:tecnologyofjota@gmail.com" },
   { label: "Instagram", href: "https://www.instagram.com/emocionalj/" },
-  { label: "GitHub" },
-  { label: "LinkedIn" },
+];
+
+export const professionalLinks: ProfessionalLink[] = [
+  { label: "GitHub", href: "https://github.com/Juan-David-Idarraga", handle: "Juan-David-Idarraga" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/juan-david-idarraga-11088b387/", handle: "Juan David Idarraga" },
 ];
 
 export const contactInfo: ContactInfo = {
@@ -94,7 +97,7 @@ export const projects: Project[] = [
       "Cierre de turno y cuadratura a ciegas",
       "Analíticas por ventas, productos y medios de pago",
     ],
-    stack: ["Next.js", "Supabase", "SQL", "Vercel"],
+    stack: ["Electron", "JavaScript", "Node.js", "Express", "PostgreSQL"],
     captures: busDelSaborCaptures,
     coverSrc: "/projects/bus-del-sabor/menu-inicial.png",
     featured: true,
@@ -126,7 +129,7 @@ export const projects: Project[] = [
       "Panel de administración de contenido",
       "Experiencia responsive para móvil",
     ],
-    stack: ["Vercel"],
+    stack: ["Next.js", "React", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Vercel"],
     captures: fundacionReikiCaptures,
     coverSrc: "/projects/fundacion-reiki/inicio-centro-reiki.webp",
     demoUrl: "https://fundacion-reiki.vercel.app",
@@ -272,5 +275,5 @@ export const aiCapabilities = [
 ];
 
 export const certifications: Certification[] = [
-  { name: "Título en Inteligencia Artificial", issuer: "Oracle" },
+  { name: "Certificación en Inteligencia Artificial", issuer: "Oracle" },
 ];

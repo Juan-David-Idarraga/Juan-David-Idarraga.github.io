@@ -8,6 +8,12 @@ export type SocialLink = {
   href?: string;
 };
 
+export type ProfessionalLink = {
+  label: "GitHub" | "LinkedIn";
+  href: string;
+  handle: string;
+};
+
 export type PersonalInfo = {
   name: string;
   eyebrow: string;
