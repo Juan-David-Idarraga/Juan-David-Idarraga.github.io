@@ -1,4 +1,8 @@
+![Portafolio de Juan David Idarraga](docs/readme/portada.webp)
+
 # Portafolio de Juan David Idarraga Bolaños
+
+**[Ver el portafolio](https://juan-david-idarraga.github.io/)**
 
 Portafolio profesional de una sola página construido con Next.js, TypeScript, Motion y Lucide. El contenido editable vive en `data/portfolio.ts`; los componentes consumen esos datos sin duplicarlos.
 
