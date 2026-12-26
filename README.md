@@ -24,6 +24,7 @@ npm run build
 
 - Logo real: `public/brand/logo-juan-david.webp`. Mientras no exista, el sitio muestra un monograma tipográfico accesible.
 - Partículas: `lib/particle-figures.ts` (dibujo de cada figura), `lib/particle-scene.ts` (escena 3D), `components/particle-field.tsx` (carga y respaldo sin WebGL) y `data/emblem.ts` (contornos del logo).
+- Secciones de contenido: `components/sections/` (perfil, tecnologías, servicios, metodología y contacto) y `components/order-journey.tsx` (recorrido de un pedido).
 - Carrusel de proyectos: `components/project-carousel.tsx`. Caso de estudio: `components/case-study.tsx`.
 - Portadas: `public/covers/`, generadas con `node scripts/portadas.mjs`.
 - Recorrido animado de un pedido: `components/order-journey.tsx`.

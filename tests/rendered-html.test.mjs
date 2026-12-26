@@ -59,8 +59,9 @@ test("publica el portafolio real con sus secciones principales", async () => {
 });
 
 test("mantiene protegidas las salidas externas y los datos estructurados", async () => {
-  const [component, carousel, study, page, gitignore, portfolio, captures] = await Promise.all([
+  const [component, contact, carousel, study, page, gitignore, portfolio, captures] = await Promise.all([
     readFile(new URL("../components/portfolio-site.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/sections/contact.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/project-carousel.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/case-study.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/home-page.tsx", import.meta.url), "utf8"),
@@ -69,7 +70,7 @@ test("mantiene protegidas las salidas externas y los datos estructurados", async
     readFile(new URL("../data/project-captures.ts", import.meta.url), "utf8"),
   ]);
 
-  const externalLinks = [component, carousel, study].join("\n").match(/<a\b[^>]*target="_blank"[^>]*>/g) ?? [];
+  const externalLinks = [component, contact, carousel, study].join("\n").match(/<a\b[^>]*target="_blank"[^>]*>/g) ?? [];
   assert.ok(externalLinks.length > 0);
   externalLinks.forEach((link) => assert.match(link, /rel="noreferrer"/));
   assert.match(page, /JSON\.stringify\(structuredData\)\.replace\(\/<\/g/);

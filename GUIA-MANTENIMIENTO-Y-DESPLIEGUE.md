@@ -99,7 +99,7 @@ El comando necesita Google Chrome y crea las tres versiones. Todo texto nuevo de
 
 ### Paso 4: agrego textos, tecnologías o servicios
 
-En `data/portfolio.ts` edito las listas `technologies`, `services`, `principles` o `processSteps`. Copio un elemento existente, cambio sus valores y respeto los nombres de las propiedades. TypeScript me avisará si escribo una opción no permitida.
+En `data/portfolio.ts` edito las listas `technologies`, `services`, `principles` o `processSteps`, y la ficha del perfil en `personalInfo.facts`. Una tecnología muestra los proyectos que la usan cuando su nombre coincide con el de `stack`. Copio un elemento existente, cambio sus valores y respeto los nombres de las propiedades. TypeScript me avisará si escribo una opción no permitida.
 
 ### Paso 5: agrego código sin exponer información sensible
 

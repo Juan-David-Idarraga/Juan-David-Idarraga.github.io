@@ -20,6 +20,7 @@ export type PersonalInfo = {
   professions: string[];
   summary: string;
   about: string[];
+  facts: { label: string; values: string[] }[];
   differentiator: string;
   logoPath: string;
 };

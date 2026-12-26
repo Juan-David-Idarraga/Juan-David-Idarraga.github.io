@@ -66,31 +66,22 @@ export function OrderJourney({ active: visible }: { active: boolean }) {
 
   return (
     <div className="journey" onPointerEnter={(event) => { if (event.pointerType === "mouse") setHeld(true); }} onPointerLeave={(event) => { if (event.pointerType === "mouse") setHeld(false); }}>
-      <div className="journey__stage" aria-hidden="true">
-        <div className="journey__floor" />
-        {steps.map((step, index) => {
-          const offset = index - current;
-          const style = { "--offset": offset, "--depth": Math.abs(offset), zIndex: 10 - Math.abs(offset) } as CSSProperties;
-          return (
-            <div className={`journey-panel${offset === 0 ? " active" : ""}`} style={style} key={step.id} onClick={() => { setCurrent(index); setHeld(true); }}>
-              <div className="journey-panel__bar"><step.icon size={15} /><span>{t(step.name)}</span><i /></div>
-              <Screen id={step.id} />
-            </div>
-          );
-        })}
-      </div>
-      <div className="journey__steps">
+      <div className="journey__steps" style={{ "--current": current } as CSSProperties}>
         {steps.map((step, index) => (
           <button type="button" key={step.id} className={index === current ? "active" : index < current ? "complete" : ""} aria-pressed={index === current} onClick={() => { setCurrent(index); setHeld(true); }}>
-            <i><step.icon size={18} /></i><b>{t(step.name)}</b>
+            <i><step.icon size={21} /></i><b>{t(step.name)}</b>
           </button>
         ))}
       </div>
-      <div className="journey__copy">
-        <h3>{t(steps[current].title)}</h3>
-        <p>{t(steps[current].detail)}</p>
-        <small>{t("Pantallas ilustrativas con datos de ejemplo.")}</small>
+      <div className="journey__stage">
+        {steps.map((step, index) => (
+          <article className={`journey__step${index === current ? " active" : ""}`} key={step.id}>
+            <div className="journey-panel" aria-hidden="true"><Screen id={step.id} /></div>
+            <div><h3>{t(step.title)}</h3><p>{t(step.detail)}</p></div>
+          </article>
+        ))}
       </div>
+      <p className="journey__note">{t("Pantallas ilustrativas con datos de ejemplo.")}</p>
     </div>
   );
 }

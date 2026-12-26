@@ -36,8 +36,13 @@ export const personalInfo: PersonalInfo = {
   summary:
     "Desarrollo soluciones tecnológicas orientadas a resolver problemas operativos reales, optimizar procesos y transformar necesidades empresariales en sistemas eficientes, escalables y fáciles de utilizar.",
   about: [
-    "Soy un desarrollador apasionado por crear soluciones tecnológicas que resuelvan problemas operativos reales de las empresas. Actualmente curso Ingeniería en Ejecución en Informática en el Instituto Profesional AIEP.",
+    "Soy un desarrollador apasionado por crear soluciones tecnológicas que resuelvan problemas operativos reales de las empresas.",
     "Mi enfoque combina una base sólida en arquitectura de software con experiencia práctica en logística, control de inventarios y operaciones comerciales.",
+  ],
+  facts: [
+    { label: "Especialidad", values: ["Desarrollo Full-Stack y móvil", "Análisis de datos"] },
+    { label: "Estudio actual", values: ["Ingeniería en Ejecución en Informática, AIEP"] },
+    { label: "Experiencia en operaciones", values: ["Logística, inventarios y área comercial"] },
   ],
   differentiator:
     "No diseño sistemas desde una perspectiva solamente técnica. Comprendo la lógica del negocio, los procesos diarios, los puntos de fricción y las necesidades reales de los usuarios.",
@@ -389,12 +394,6 @@ export const processSteps = [
   { title: "Validación", detail: "Probamos con escenarios reales y ajustamos cada punto de decisión." },
   { title: "Despliegue", detail: "Llevamos el producto a producción con control, observabilidad y rendimiento." },
   { title: "Mejora continua", detail: "Usamos evidencia para optimizar tiempos, automatizar más y evolucionar el sistema." },
-];
-
-export const aiCapabilities = [
-  { title: "Tiempo operativo", detail: "Automatización de tareas repetitivas y flujos de decisión." },
-  { title: "Conocimiento aplicado", detail: "IA integrada al contexto real de cada empresa." },
-  { title: "Procesos conectados", detail: "Datos, sistemas y equipos trabajando con mayor coordinación." },
 ];
 
 export const certifications: Certification[] = [

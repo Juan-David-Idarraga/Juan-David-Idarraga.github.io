@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  type FormEvent,
-  type ReactNode,
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -20,54 +15,25 @@ import {
   BarChart3,
   Bot,
   BriefcaseBusiness,
-  Camera,
-  Check,
-  ChevronLeft,
   ChevronRight,
   CircleDot,
-  Code2,
-  Copy,
-  Database,
   Download,
   ExternalLink,
   FileText,
-  Globe2,
   Layers3,
-  LayoutDashboard,
   Mail,
-  MapPin,
   Menu,
   MessageCircle,
   MonitorSmartphone,
-  PanelTop,
-  Pause,
-  Phone,
-  Play,
-  RefreshCw,
-  Rocket,
-  Send,
-  Smartphone,
-  Sparkles,
-  Store,
-  Star,
   Terminal,
-  Workflow,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import {
-  aiCapabilities,
-  certifications,
   contactInfo,
-  languages,
   navigation,
   personalInfo,
-  principles,
-  processSteps,
   professionalLinks,
   projects,
-  services,
-  technologies,
 } from "@/data/portfolio";
 import { CV_PATH, CV_WORD_PATH, whatsappUrl } from "@/lib/constants";
 import { LocaleContext, useLocale, type Locale } from "@/lib/i18n";
@@ -77,65 +43,16 @@ import { CaseStudy } from "@/components/case-study";
 import { OrderJourney } from "@/components/order-journey";
 import { FigureSlot, ParticleField } from "@/components/particle-field";
 import { ProjectCarousel } from "@/components/project-carousel";
+import { AboutSection } from "@/components/sections/about";
+import { ContactSection } from "@/components/sections/contact";
+import { MethodSection } from "@/components/sections/method";
+import { ServicesSection } from "@/components/sections/services";
+import { TechnologiesSection } from "@/components/sections/technologies";
 import { ModalShell } from "@/components/ui/modal-shell";
+import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 
 const sectionIds = navigation.map((item) => item.href.slice(1));
-
-const serviceIcons: Record<string, LucideIcon> = {
-  receipt: Store,
-  browser: PanelTop,
-  mobile: Smartphone,
-  panel: LayoutDashboard,
-  database: Database,
-  workflow: Workflow,
-  chart: BarChart3,
-  rocket: Rocket,
-  refresh: RefreshCw,
-  spark: Sparkles,
-};
-
-const contactTypes = [
-  "Sistema POS",
-  "Plataforma web",
-  "Aplicación móvil",
-  "Dashboard o datos",
-  "Automatización",
-  "Otro proyecto",
-];
-
-const technologySlides = Array.from(
-  new Set(technologies.map((technology) => technology.category)),
-).flatMap((category) => {
-  const categoryTechnologies = technologies.filter(
-    (technology) => technology.category === category,
-  );
-  return Array.from(
-    { length: Math.ceil(categoryTechnologies.length / 3) },
-    (_, index) => ({
-      key: `${category}-${index}`,
-      category,
-      items: categoryTechnologies.slice(index * 3, index * 3 + 3),
-    }),
-  );
-});
-
-// Reutilizo esta entrada animada para que todas las secciones mantengan el mismo lenguaje visual.
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const reduceMotion = useReducedMotion();
-  return (
-    <motion.div
-      className={`reveal-shell ${className}`}
-      initial={reduceMotion ? false : { opacity: 0, y: 56, rotateX: -11, scale: 0.94, clipPath: "inset(16% 7% 16% 7% round 28px)" }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, rotateX: 0, scale: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" }}
-      animate={reduceMotion ? { opacity: 1, y: 0, rotateX: 0, scale: 1, clipPath: "inset(0% 0% 0% 0% round 0px)" } : undefined}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ type: "spring", stiffness: 105, damping: 18, mass: 0.85 }}
-    >
-      {children}
-    </motion.div>
-  );
-}
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
@@ -195,69 +112,6 @@ function CvModal({ onClose }: { onClose: () => void }) {
         ) : null}
       </div>
     </ModalShell>
-  );
-}
-
-function ContactForm() {
-  const { t } = useLocale();
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    // Valido en el navegador y preparo un correo; no almaceno datos del visitante.
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = Object.fromEntries(new FormData(form).entries());
-    const nextErrors: Record<string, string> = {};
-    const name = String(values.name || "").trim();
-    const email = String(values.email || "").trim();
-    const projectType = String(values.projectType || "").trim();
-    const message = String(values.message || "").trim();
-    if (name.length < 2) nextErrors.name = t("Escribe tu nombre.");
-    if (!/^\S+@\S+\.\S+$/.test(email)) nextErrors.email = t("Ingresa un correo válido.");
-    if (!projectType) nextErrors.projectType = t("Selecciona un tipo de proyecto.");
-    if (message.length < 15) nextErrors.message = t("Cuéntame un poco más (mínimo 15 caracteres).");
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) {
-      setStatus("error");
-      return;
-    }
-    setStatus("loading");
-    const company = String(values.company || "").trim();
-    const budget = String(values.budget || "").trim();
-    const subject = encodeURIComponent(`${t("Consulta de proyecto")}: ${projectType}`);
-    const body = encodeURIComponent([
-      `${t("Hola Juan David, soy")} ${name}.`,
-      company ? `${t("Empresa")}: ${company}` : "",
-      `${t("Correo")}: ${email}`,
-      `${t("Tipo de proyecto")}: ${projectType}`,
-      budget ? `${t("Presupuesto aproximado")}: ${budget}` : "",
-      "",
-      message,
-    ].filter(Boolean).join("\n"));
-    window.setTimeout(() => {
-      setStatus("success");
-      window.location.href = `mailto:${contactInfo.email}?subject=${subject}&body=${body}`;
-    }, 450);
-  };
-
-  return (
-    <form className="contact-form" onSubmit={handleSubmit} noValidate>
-      <div className="form-row">
-        <label>{t("Nombre")} *<input name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} />{errors.name ? <small>{errors.name}</small> : null}</label>
-        <label>{t("Correo")} *<input name="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} />{errors.email ? <small>{errors.email}</small> : null}</label>
-      </div>
-      <div className="form-row">
-        <label>{t("Empresa")} <input name="company" autoComplete="organization" /></label>
-        <label>{t("Tipo de proyecto")} *<select name="projectType" defaultValue="" aria-invalid={Boolean(errors.projectType)}><option value="" disabled>{t("Selecciona una opción")}</option>{contactTypes.map((type) => <option key={type}>{t(type)}</option>)}</select>{errors.projectType ? <small>{errors.projectType}</small> : null}</label>
-      </div>
-      <label>{t("Presupuesto aproximado")} <select name="budget" defaultValue=""><option value="">{t("Prefiero conversarlo")}</option><option>{t("Menos de $1.000 USD")}</option><option>{t("$1.000 – $3.000 USD")}</option><option>{t("$3.000 – $7.000 USD")}</option><option>{t("Más de $7.000 USD")}</option></select></label>
-      <label>{t("Mensaje")} *<textarea name="message" rows={5} aria-invalid={Boolean(errors.message)} placeholder={t("Describe el problema que necesitas resolver…")} />{errors.message ? <small>{errors.message}</small> : null}</label>
-      <div className="form-submit">
-        <button className="button button--gold" type="submit" disabled={status === "loading"}>{status === "loading" ? t("Preparando…") : t("Preparar correo")}<Send size={16} /></button>
-        <p aria-live="polite">{status === "success" ? t("Correo preparado en tu aplicación. Revísalo antes de enviarlo.") : status === "error" ? t("Revisa los campos marcados.") : t("El formulario prepara un correo; no almacena ni envía datos automáticamente.")}</p>
-      </div>
-    </form>
   );
 }
 
@@ -327,9 +181,6 @@ function PortfolioContent() {
   const reduceMotion = useReducedMotion();
   const pageVisible = useDocumentVisibility();
   const heroInView = useSectionVisibility("inicio");
-  const technologiesInView = useSectionVisibility("tecnologias");
-  const servicesInView = useSectionVisibility("servicios");
-  const methodInView = useSectionVisibility("metodologia");
   const journeyInView = useSectionVisibility("recorrido");
   const activeSection = useActiveSection(sectionIds);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -337,22 +188,10 @@ function PortfolioContent() {
   const [cvOpen, setCvOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [professionIndex, setProfessionIndex] = useState(0);
-  const [techSlideIndex, setTechSlideIndex] = useState(0);
-  const [techDirection, setTechDirection] = useState(1);
-  const [techPaused, setTechPaused] = useState(false);
-  const [serviceIndex, setServiceIndex] = useState(0);
-  const [serviceDirection, setServiceDirection] = useState(1);
-  const [servicePaused, setServicePaused] = useState(false);
-  const [processStepIndex, setProcessStepIndex] = useState(0);
-  const [copied, setCopied] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
-
-  const activeTechnologySlide = technologySlides[techSlideIndex];
-  const activeService = services[serviceIndex];
-  const ActiveServiceIcon = serviceIcons[activeService.icon] || Layers3;
 
   useEffect(() => {
     // Detengo los temporizadores cuando la pestaña o su sección no están visibles.
@@ -360,32 +199,6 @@ function PortfolioContent() {
     const interval = window.setInterval(() => setProfessionIndex((value) => (value + 1) % personalInfo.professions.length), 3200);
     return () => window.clearInterval(interval);
   }, [heroInView, pageVisible]);
-
-  useEffect(() => {
-    if (reduceMotion || techPaused || !pageVisible || !technologiesInView) return;
-    const interval = window.setInterval(() => {
-      setTechDirection(1);
-      setTechSlideIndex((value) => (value + 1) % technologySlides.length);
-    }, 9000);
-    return () => window.clearInterval(interval);
-  }, [pageVisible, reduceMotion, techPaused, technologiesInView]);
-
-  useEffect(() => {
-    if (reduceMotion || servicePaused || !pageVisible || !servicesInView) return;
-    const interval = window.setInterval(() => {
-      setServiceDirection(1);
-      setServiceIndex((value) => (value + 1) % services.length);
-    }, 10000);
-    return () => window.clearInterval(interval);
-  }, [pageVisible, reduceMotion, servicePaused, servicesInView]);
-
-  useEffect(() => {
-    if (reduceMotion || !pageVisible || !methodInView) return;
-    const interval = window.setInterval(() => {
-      setProcessStepIndex((value) => (value + 1) % processSteps.length);
-    }, 4200);
-    return () => window.clearInterval(interval);
-  }, [methodInView, pageVisible, reduceMotion]);
 
   useEffect(() => {
     const update = () => {
@@ -415,34 +228,6 @@ function PortfolioContent() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [assistantOpen]);
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(contactInfo.email);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Si el navegador bloquea el portapapeles, abro el correo como alternativa segura.
-      window.location.href = `mailto:${contactInfo.email}`;
-    }
-  };
-
-  const changeTechnologySlide = (direction: number) => {
-    setTechDirection(direction);
-    setTechSlideIndex((value) =>
-      (value + direction + technologySlides.length) % technologySlides.length,
-    );
-  };
-
-  const changeService = (nextIndex: number) => {
-    setServiceDirection(nextIndex >= serviceIndex ? 1 : -1);
-    setServiceIndex(nextIndex);
-  };
-
-  const stepService = (direction: number) => {
-    setServiceDirection(direction);
-    setServiceIndex((value) => (value + direction + services.length) % services.length);
-  };
 
   return (
     <>
@@ -502,22 +287,7 @@ function PortfolioContent() {
           <div>{[0, 1].map((copy) => <span key={copy}>{stackRibbon.map((item) => <b key={item}>{item}</b>)}</span>)}</div>
         </div>
 
-        <section className="section section--about" id="sobre-mi">
-          <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("01 · Perfil")} title={t("Ingeniería que entiende la operación")} description={t("No se trata solo de escribir código: se trata de comprender qué debe mejorar y construir la herramienta adecuada.")} /></Reveal>
-            <div className="about-layout">
-              <Reveal className="about-card profile-card">
-                <div className="profile-card__top"><BrandMark /><div><span>{t("Perfil profesional")}</span><strong>{t("Software · Mobile · Datos")}</strong></div></div>
-                <div className="profile-card__stats"><span><b>POS</b>{t("Operaciones")}</span><span><b>WEB</b>{t("Plataformas")}</span><span><b>DATA</b>{t("Decisiones")}</span></div>
-                <div className="profile-signal"><i /><span>{t("Disponible para nuevos desafíos")}</span></div>
-              </Reveal>
-              <Reveal className="about-copy">
-                {personalInfo.about.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}
-                <blockquote><Sparkles size={20} />{t(personalInfo.differentiator)}</blockquote>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        <AboutSection onOpenCv={() => setCvOpen(true)} />
 
         <section className="section section--projects" id="proyectos">
           <div className="section-shell">
@@ -534,203 +304,10 @@ function PortfolioContent() {
           </div>
         </section>
 
-        <section className="section section--technologies" id="tecnologias">
-          <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("04 · Capacidades")} figure="datos" title={t("Stack tecnológico")} description={t("Un ecosistema que se mueve conmigo: cada grupo reúne herramientas que utilizo para resolver una parte distinta del producto.")} /></Reveal>
-            <Reveal className="technology-showcase">
-              <div className="technology-showcase__ambient" aria-hidden="true"><i /><i /><i /></div>
-              <div className="technology-showcase__header">
-                <div className="technology-category" aria-live="polite">
-                  <span><Layers3 size={17} /></span>
-                  <div><small>{t("Categoría activa")}</small><strong>{t(activeTechnologySlide.category)}</strong></div>
-                </div>
-                <div className="technology-controls">
-                  <button type="button" onClick={() => changeTechnologySlide(-1)} aria-label={t("Ver tecnologías anteriores")}><ChevronLeft size={18} /></button>
-                  <span>{String(techSlideIndex + 1).padStart(2, "0")} / {String(technologySlides.length).padStart(2, "0")}</span>
-                  <button type="button" onClick={() => setTechPaused((value) => !value)} aria-label={techPaused ? t("Reanudar carrusel de tecnologías") : t("Pausar carrusel de tecnologías")}>{techPaused ? <Play size={16} /> : <Pause size={16} />}</button>
-                  <button type="button" onClick={() => changeTechnologySlide(1)} aria-label={t("Ver tecnologías siguientes")}><ChevronRight size={18} /></button>
-                </div>
-              </div>
-              <div className="technology-stage">
-                <AnimatePresence mode="wait" custom={techDirection}>
-                  <motion.div
-                    className="technology-stage__cards"
-                    key={activeTechnologySlide.key}
-                    custom={techDirection}
-                    initial={reduceMotion ? false : { opacity: 0, x: techDirection * 150, rotateY: techDirection * 70, scale: 0.72, filter: "blur(12px)" }}
-                    animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1, filter: "blur(0px)" }}
-                    exit={reduceMotion ? undefined : { opacity: 0, x: techDirection * -130, rotateY: techDirection * -65, scale: 0.78, filter: "blur(10px)" }}
-                    transition={{ type: "spring", stiffness: 145, damping: 19, mass: 0.9 }}
-                  >
-                    {activeTechnologySlide.items.map((technology, index) => (
-                      <motion.article
-                        className="technology-card"
-                        key={technology.name}
-                        initial={reduceMotion ? false : { opacity: 0, y: 90, rotateX: -55, scale: 0.82 }}
-                        animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-                        transition={{ type: "spring", stiffness: 190, damping: 17, delay: index * 0.11 }}
-                        whileHover={reduceMotion ? undefined : { y: -12, rotateX: 5, rotateY: index === 1 ? 0 : index === 0 ? -4 : 4, scale: 1.025 }}
-                      >
-                        <div className="technology-card__number">{String(index + 1).padStart(2, "0")}</div>
-                        <div className="technology-card__icon"><Code2 size={19} /></div>
-                        <div><h3>{t(technology.name)}</h3><span>{t(technology.level)}</span><p>{t(technology.detail)}</p></div>
-                        <div className="technology-card__signal" aria-hidden="true"><i /><i /><i /></div>
-                      </motion.article>
-                    ))}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-              <div className="technology-showcase__footer">
-                <span>{techPaused ? t("Rotación pausada") : t("Cambio automático cada 5 segundos")}</span>
-                <div className="technology-progress" aria-hidden="true"><motion.i key={`${activeTechnologySlide.key}-${techPaused}`} initial={{ scaleX: 0 }} animate={{ scaleX: techPaused || reduceMotion ? 0 : 1 }} transition={{ duration: 9, ease: "linear" }} /></div>
-              </div>
-            </Reveal>
-            <Reveal className="languages-panel">
-              <div className="languages-panel__heading"><span><Globe2 size={21} /></span><div><small>{t("Comunicación")}</small><h3>{t("Idiomas de dominio")}</h3></div></div>
-              <div className="languages-grid">
-                {languages.map((language) => (
-                  <motion.article className="language-card" key={language.name} whileHover={reduceMotion ? undefined : { y: -6, rotateZ: language.shortCode === "ES" ? -1 : 1 }}>
-                    <span className="language-code">{language.shortCode}</span>
-                    <div><h4>{t(language.name)}</h4><p>{t(language.label)}</p><div className="language-stars" aria-label={`${language.proficiency} ${t("de 5 estrellas")}`}>{Array.from({ length: 5 }, (_, index) => <Star key={index} size={18} fill={index < language.proficiency ? "currentColor" : "none"} className={index < language.proficiency ? "filled" : ""} />)}</div></div>
-                    <strong>{language.proficiency}/5</strong>
-                  </motion.article>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="section section--services" id="servicios">
-          <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("05 · Servicios")} title={t("Soluciones que puedo desarrollar")} description={t("Selecciona una para ver qué resuelve y en qué tipo de negocio se aplica.")} /></Reveal>
-            <div className="service-experience">
-              <div className="service-experience__texture" aria-hidden="true"><span /><span /><span /><i /><i /><i /></div>
-              <div className="service-vault">
-                <div className="service-vault__header"><span>{t("Servicios")}</span><strong>{services.length} {t("disponibles")}</strong></div>
-                <div className="service-vault__rail" role="group" aria-label={t("Servicios disponibles")}>
-                  {services.map((service, index) => {
-                    const Icon = serviceIcons[service.icon] || Layers3;
-                    const active = index === serviceIndex;
-                    return (
-                      <motion.button
-                        type="button"
-                        key={service.name}
-                        className={active ? "active" : ""}
-                        onClick={() => changeService(index)}
-                        aria-label={t(service.name)}
-                        aria-pressed={active}
-                        initial={reduceMotion ? false : { opacity: 0, scale: 0.55, rotateZ: -12 }}
-                        whileInView={{ opacity: 1, scale: 1, rotateZ: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ type: "spring", stiffness: 280, damping: 17, delay: reduceMotion ? 0 : index * 0.035 }}
-                        whileHover={!reduceMotion ? { scale: 1.06, rotateZ: index % 2 ? 1.5 : -1.5 } : undefined}
-                      >
-                        <span className="service-vault__number">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="service-vault__icon"><Icon size={19} /></span>
-                        <span className="service-vault__name">{t(service.name)}</span>
-                        <span className="service-vault__state"><Check size={13} /></span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="service-stage">
-                <AnimatePresence mode="wait" custom={serviceDirection}>
-                  <motion.article
-                    key={`${serviceIndex}-${activeService.name}`}
-                    className={`service-spotlight service-spotlight--${serviceIndex % 5}`}
-                    custom={serviceDirection}
-                    initial={reduceMotion ? false : { opacity: 0, rotateX: 70, rotateY: serviceDirection * 48, z: -240, scale: 0.64, filter: "blur(18px) brightness(1.8)", clipPath: "polygon(48% 0, 52% 0, 62% 100%, 38% 100%)" }}
-                    animate={{ opacity: 1, rotateX: 0, rotateY: 0, z: 0, scale: 1, filter: "blur(0px) brightness(1)", clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
-                    exit={reduceMotion ? undefined : { opacity: 0, rotateX: -50, rotateY: serviceDirection * -42, z: -180, scale: 0.72, filter: "blur(14px) brightness(1.5)", clipPath: "polygon(0 50%, 100% 42%, 100% 58%, 0 50%)" }}
-                    transition={{ type: "spring", stiffness: 120, damping: 17, mass: 0.95 }}
-                  >
-                    <div className="service-spotlight__scan" aria-hidden="true" />
-                    <div className="service-spotlight__top">
-                      <motion.span className="service-spotlight__icon" initial={reduceMotion ? false : { rotate: -180, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 180, damping: 13, delay: 0.18 }}><ActiveServiceIcon size={34} /></motion.span>
-                      <div><small>{t("Capacidad")} {String(serviceIndex + 1).padStart(2, "0")}</small><span><Check size={13} /> {t("Disponible")}</span></div>
-                    </div>
-                    <motion.h3 initial={reduceMotion ? false : { opacity: 0, x: -45 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>{t(activeService.name)}</motion.h3>
-                    <motion.p className="service-spotlight__description" initial={reduceMotion ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>{t(activeService.description)}</motion.p>
-                    <div className="service-spotlight__application"><span>{t("Aplicación real")}</span><p>{t(activeService.application)}</p></div>
-                    <div className="service-spotlight__actions">
-                      <a className="button button--gold" href="#contacto">{t("Iniciar proyecto")} <ArrowRight size={16} /></a>
-                      <span>{servicePaused ? t("Exploración pausada") : t("Exploración automática activa")}</span>
-                    </div>
-                  </motion.article>
-                </AnimatePresence>
-                <div className="service-stage__controls">
-                  <button type="button" onClick={() => stepService(-1)} aria-label={t("Servicio anterior")}><ChevronLeft size={18} /></button>
-                  <div><span>{String(serviceIndex + 1).padStart(2, "0")}</span><i /><b>{String(services.length).padStart(2, "0")}</b></div>
-                  <button type="button" onClick={() => setServicePaused((value) => !value)} aria-label={servicePaused ? t("Reanudar servicios") : t("Pausar servicios")}>{servicePaused ? <Play size={17} /> : <Pause size={17} />}</button>
-                  <button type="button" onClick={() => stepService(1)} aria-label={t("Servicio siguiente")}><ChevronRight size={18} /></button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="section section--method" id="metodologia">
-          <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("06 · Valor diferencial")} title={t("Operaciones potenciadas con inteligencia")} description={t("Combino comprensión del negocio, automatización e inteligencia artificial para acortar tiempos, reducir trabajo manual y transformar datos dispersos en decisiones útiles.")} /></Reveal>
-            <Reveal className="ai-differentiator">
-              <div className="ai-differentiator__content">
-                <div className="oracle-badge"><Sparkles size={16} /><span>{certifications[0].issuer}</span><b>{t(certifications[0].name)}</b></div>
-                <h3>{t("IA aplicada a problemas que sí importan")}</h3>
-                <p>{t("Los proyectos pueden incorporar automatización, análisis inteligente y flujos asistidos por IA. No se trata de agregar tecnología por moda, sino de utilizarla para simplificar operaciones, acelerar respuestas y liberar tiempo para decisiones de mayor valor.")}</p>
-                <div className="ai-capability-grid">
-                  {aiCapabilities.map((capability, index) => (
-                    <motion.article key={capability.title} initial={reduceMotion ? false : { opacity: 0, x: -35 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.13 }}>
-                      <span>{String(index + 1).padStart(2, "0")}</span><div><h4>{t(capability.title)}</h4><p>{t(capability.detail)}</p></div>
-                    </motion.article>
-                  ))}
-                </div>
-              </div>
-              <div className="ai-lab" aria-label={t("Visualización de núcleo de inteligencia artificial")}>
-                <div className="ai-lab__rings" aria-hidden="true"><i /><i /><i /><i /></div>
-                <motion.div className="ai-core" animate={reduceMotion ? undefined : { rotateY: [0, 12, -12, 0], scale: [1, 1.04, 1] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}><Bot size={54} /><span>ORACLE</span><b>AI CORE</b></motion.div>
-                <div className="ai-node ai-node--one"><Workflow size={17} /><span>{t("Automatización")}</span></div>
-                <div className="ai-node ai-node--two"><Database size={17} /><span>{t("Datos")}</span></div>
-                <div className="ai-node ai-node--three"><Sparkles size={17} /><span>{t("Inteligencia")}</span></div>
-                <div className="ai-terminal" aria-hidden="true"><span>system.ai.ready</span><i /><i /><i /><b>optimizing_workflow()</b></div>
-              </div>
-            </Reveal>
-            <div className="principles-grid">{principles.map((principle, index) => <Reveal className={`principle-card principle-card--${index + 1}`} key={principle.title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{t(principle.title)}</h3><p>{t(principle.detail)}</p><i aria-hidden="true" /></Reveal>)}</div>
-            <Reveal className="process-command">
-              <div className="process-command__header"><div><span>{t("Secuencia de implementación")}</span><h3>{t("Del problema a un sistema que evoluciona")}</h3></div><strong>{String(processStepIndex + 1).padStart(2, "0")} / {String(processSteps.length).padStart(2, "0")}</strong></div>
-              <div className="process-timeline" aria-label={t("Proceso de trabajo interactivo")}>
-                <div className="process-timeline__track" aria-hidden="true"><motion.i className="process-progress--horizontal" animate={{ scaleX: processStepIndex / (processSteps.length - 1) }} transition={{ type: "spring", stiffness: 75, damping: 18 }} /><motion.i className="process-progress--vertical" animate={{ scaleY: processStepIndex / (processSteps.length - 1) }} transition={{ type: "spring", stiffness: 75, damping: 18 }} /></div>
-                {processSteps.map((step, index) => (
-                  <button type="button" key={step.title} className={`${index === processStepIndex ? "active" : ""}${index < processStepIndex ? " complete" : ""}`} onClick={() => setProcessStepIndex(index)} aria-label={`${t(step.title)}: ${t(step.detail)}`}>
-                    <motion.i animate={index === processStepIndex && !reduceMotion ? { scale: [1, 1.28, 1], rotate: [0, 8, -8, 0] } : undefined} transition={{ duration: 1.4, repeat: Infinity }}><span>{index + 1}</span></motion.i><b>{t(step.title)}</b>
-                  </button>
-                ))}
-              </div>
-              <AnimatePresence mode="wait">
-                <motion.div className="process-output" key={processSteps[processStepIndex].title} initial={reduceMotion ? false : { opacity: 0, y: 24, rotateX: -25, clipPath: "inset(40% 8% 40% 8%)" }} animate={{ opacity: 1, y: 0, rotateX: 0, clipPath: "inset(0% 0% 0% 0%)" }} exit={reduceMotion ? undefined : { opacity: 0, y: -18, rotateX: 20, clipPath: "inset(45% 8% 45% 8%)" }} transition={{ type: "spring", stiffness: 110, damping: 18 }}><span>{t("Fase activa")}</span><h4>{t(processSteps[processStepIndex].title)}</h4><p>{t(processSteps[processStepIndex].detail)}</p><i aria-hidden="true" /></motion.div>
-              </AnimatePresence>
-            </Reveal>
-          </div>
-        </section>
-
-        <section className="section section--contact" id="contacto">
-          <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("07 · Contacto")} figure="sobre" title={t("Hablemos de tu proyecto")} description={t("Si tienes un proyecto en mente o buscas un desarrollador comprometido, analítico y resolutivo, conversemos.")} /></Reveal>
-            <div className="contact-layout">
-              <Reveal className="contact-cards">
-                <a href={`mailto:${contactInfo.email}`} className="contact-card"><span><Mail size={20} /></span><div><small>{t("Correo")}</small><b>{contactInfo.email}</b></div><ArrowRight size={17} /></a>
-                <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`} className="contact-card"><span><Phone size={20} /></span><div><small>{t("Teléfono")}</small><b>{contactInfo.phone}</b></div><ArrowRight size={17} /></a>
-                <div className="contact-card"><span><MapPin size={20} /></span><div><small>{t("Ubicación")}</small><b>{contactInfo.location}</b></div><CircleDot size={17} /></div>
-                <a href={contactInfo.instagramUrl} target="_blank" rel="noreferrer" className="contact-card contact-card--instagram"><span><Camera size={20} /></span><div><small>Instagram</small><b>@emocionalj</b></div><ExternalLink size={17} /></a>
-                {professionalLinks.map((link) => (
-                  <a href={link.href} target="_blank" rel="noreferrer" className="contact-card" key={link.label}><span>{link.label === "GitHub" ? <Code2 size={20} /> : <BriefcaseBusiness size={20} />}</span><div><small>{link.label}</small><b>{link.handle}</b></div><ExternalLink size={17} /></a>
-                ))}
-                <div className="contact-quick"><a className="button button--whatsapp" href={whatsappUrl(t(contactInfo.whatsappMessage))} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp</a><button className="button button--ghost" type="button" onClick={copyEmail}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? t("Copiado") : t("Copiar correo")}</button></div>
-              </Reveal>
-              <Reveal><ContactForm /></Reveal>
-            </div>
-          </div>
-        </section>
+        <TechnologiesSection onOpenProject={setSelectedProject} />
+        <ServicesSection />
+        <MethodSection />
+        <ContactSection />
       </main>
 
       <footer className="site-footer">
