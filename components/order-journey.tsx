@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useState } from "react";
 import { useReducedMotion } from "motion/react";
+import { useLocale } from "@/lib/i18n";
 import { BarChart3, Check, ChefHat, CreditCard, MessageCircle } from "lucide-react";
 
 const steps = [
@@ -12,22 +13,23 @@ const steps = [
 ];
 
 function Screen({ id }: { id: string }) {
+  const { t } = useLocale();
   if (id === "pedido") {
     return (
       <div className="journey-chat">
-        <p>Hola, quiero 2 hamburguesas y unas papas 🍔</p>
-        <p>Una sin cebolla, para llevar</p>
-        <p className="reply">¡Listo! Tu pedido es el <b>#128</b></p>
+        <p>{t("Hola, quiero 2 hamburguesas y unas papas 🍔")}</p>
+        <p>{t("Una sin cebolla, para llevar")}</p>
+        <p className="reply">{t("¡Listo! Tu pedido es el")} <b>#128</b></p>
       </div>
     );
   }
   if (id === "caja") {
     return (
       <div className="journey-lines">
-        <span>2× Hamburguesa<b>$13.800</b></span>
-        <span>1× Papas fritas<b>$2.900</b></span>
+        <span>2× {t("Hamburguesa")}<b>$13.800</b></span>
+        <span>1× {t("Papas fritas")}<b>$2.900</b></span>
         <strong>Total<b>$16.700</b></strong>
-        <em><Check size={14} /> Pagado con tarjeta</em>
+        <em><Check size={14} /> {t("Pagado con tarjeta")}</em>
       </div>
     );
   }
@@ -35,15 +37,15 @@ function Screen({ id }: { id: string }) {
     return (
       <div className="journey-ticket">
         <header><b>#128</b><span>02:14</span></header>
-        <span><Check size={14} /> 1× Hamburguesa</span>
-        <span><Check size={14} /> 1× Hamburguesa <i>sin cebolla</i></span>
-        <span className="pending">1× Papas fritas</span>
+        <span><Check size={14} /> 1× {t("Hamburguesa")}</span>
+        <span><Check size={14} /> 1× {t("Hamburguesa")} <i>{t("sin cebolla")}</i></span>
+        <span className="pending">1× {t("Papas fritas")}</span>
       </div>
     );
   }
   return (
     <div className="journey-stats">
-      <span>Ventas de hoy<b>$284.500</b></span>
+      <span>{t("Ventas de hoy")}<b>$284.500</b></span>
       <div aria-hidden="true">{[38, 55, 47, 72, 64, 88, 100].map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}</div>
     </div>
   );
@@ -51,6 +53,7 @@ function Screen({ id }: { id: string }) {
 
 // Muestro el recorrido completo de un pedido: es lo que conecta mis sistemas de venta.
 export function OrderJourney({ active: visible }: { active: boolean }) {
+  const { t } = useLocale();
   const reduceMotion = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [held, setHeld] = useState(false);
@@ -70,7 +73,7 @@ export function OrderJourney({ active: visible }: { active: boolean }) {
           const style = { "--offset": offset, "--depth": Math.abs(offset), zIndex: 10 - Math.abs(offset) } as CSSProperties;
           return (
             <div className={`journey-panel${offset === 0 ? " active" : ""}`} style={style} key={step.id} onClick={() => { setCurrent(index); setHeld(true); }}>
-              <div className="journey-panel__bar"><step.icon size={15} /><span>{step.name}</span><i /></div>
+              <div className="journey-panel__bar"><step.icon size={15} /><span>{t(step.name)}</span><i /></div>
               <Screen id={step.id} />
             </div>
           );
@@ -79,14 +82,14 @@ export function OrderJourney({ active: visible }: { active: boolean }) {
       <div className="journey__steps">
         {steps.map((step, index) => (
           <button type="button" key={step.id} className={index === current ? "active" : index < current ? "complete" : ""} aria-pressed={index === current} onClick={() => { setCurrent(index); setHeld(true); }}>
-            <i><step.icon size={18} /></i><b>{step.name}</b>
+            <i><step.icon size={18} /></i><b>{t(step.name)}</b>
           </button>
         ))}
       </div>
       <div className="journey__copy">
-        <h3>{steps[current].title}</h3>
-        <p>{steps[current].detail}</p>
-        <small>Pantallas ilustrativas con datos de ejemplo.</small>
+        <h3>{t(steps[current].title)}</h3>
+        <p>{t(steps[current].detail)}</p>
+        <small>{t("Pantallas ilustrativas con datos de ejemplo.")}</small>
       </div>
     </div>
   );

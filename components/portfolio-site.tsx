@@ -78,7 +78,8 @@ import {
   services,
   technologies,
 } from "@/data/portfolio";
-import { CV_PATH, CV_WORD_PATH, WHATSAPP_URL } from "@/lib/constants";
+import { CV_PATH, CV_WORD_PATH, whatsappUrl } from "@/lib/constants";
+import { LocaleContext, useLocale, type Locale } from "@/lib/i18n";
 import type { Project } from "@/types/portfolio";
 import { useActiveSection } from "@/hooks/use-active-section";
 import { Medallion3D } from "@/components/medallion-3d";
@@ -167,6 +168,7 @@ function ModalShell({
   labelId: string;
   wide?: boolean;
 }) {
+  const { t } = useLocale();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
 
@@ -229,7 +231,7 @@ function ModalShell({
         exit={{ opacity: 0, y: 20, scale: 0.98 }}
         transition={{ duration: 0.25 }}
       >
-        <button className="modal-close" type="button" onClick={onClose} aria-label="Cerrar ventana">
+        <button className="modal-close" type="button" onClick={onClose} aria-label={t("Cerrar ventana")}>
           <X size={20} />
         </button>
         {children}
@@ -239,6 +241,7 @@ function ModalShell({
 }
 
 function ProjectVisual({ project, compact = false }: { project: Project; compact?: boolean }) {
+  const { t } = useLocale();
   // Elijo la portada de forma explícita para mantener independiente el orden narrativo de cada galería.
   const firstCapture = project.captures.reduce(
     (current, capture) => (!current || capture.order < current.order ? capture : current),
@@ -255,7 +258,7 @@ function ProjectVisual({ project, compact = false }: { project: Project; compact
       <div className={`project-visual project-visual--phones${compact ? " project-visual--compact" : ""}`}>
         {project.captures.slice(0, 3).map((capture, index) => (
           <div className={`phone phone--${["center", "left", "right"][index]}`} key={capture.src}>
-            <Image unoptimized src={capture.src} alt={capture.alt} width={390} height={844} />
+            <Image unoptimized src={capture.src} alt={t(capture.alt)} width={390} height={844} />
           </div>
         ))}
       </div>
@@ -263,27 +266,27 @@ function ProjectVisual({ project, compact = false }: { project: Project; compact
   }
 
   return (
-    <div className={`project-visual${compact ? " project-visual--compact" : ""}`} aria-label={`Mockup conceptual de ${project.title}`}>
+    <div className={`project-visual${compact ? " project-visual--compact" : ""}`} aria-label={`${t("Mockup conceptual de")} ${t(project.title)}`}>
       <div className="browser-frame">
         <div className="browser-bar"><i /><i /><i /><span>{project.slug}</span></div>
         {project.visual === "pos" ? (
           <div className="pos-ui">
             <aside><Box size={17} /><span /><span /><span /><span /></aside>
             <main>
-              <div className="mockup-title"><span>Control de operación</span><b>Turno activo</b></div>
+              <div className="mockup-title"><span>{t("Control de operación")}</span><b>{t("Turno activo")}</b></div>
               <div className="metric-row"><i /><i /><i /></div>
               <div className="order-grid"><span /><span /><span /><span /></div>
             </main>
           </div>
         ) : (
           <div className="web-ui">
-            <div className="web-nav"><span>Fundación</span><i /><i /><i /></div>
-            <div className="web-hero-mini"><span>Bienestar que conecta</span><b>Una comunidad presente</b><i /></div>
+            <div className="web-nav"><span>{t("Fundación")}</span><i /><i /><i /></div>
+            <div className="web-hero-mini"><span>{t("Bienestar que conecta")}</span><b>{t("Una comunidad presente")}</b><i /></div>
             <div className="web-cards"><span /><span /><span /></div>
           </div>
         )}
       </div>
-      {imageSource ? <Image unoptimized className={`project-capture${imageLoaded ? " loaded" : ""}`} src={imageSource} alt={coverCapture.alt} width={1600} height={900} onLoad={() => setImageLoaded(true)} /> : null}
+      {imageSource ? <Image unoptimized className={`project-capture${imageLoaded ? " loaded" : ""}`} src={imageSource} alt={t(coverCapture.alt)} width={1600} height={900} onLoad={() => setImageLoaded(true)} /> : null}
     </div>
   );
 }
@@ -311,6 +314,7 @@ const projectFilters: Array<{ label: string; value: Project["visual"] | "all" }>
 const stackRibbon = Array.from(new Set(projects.flatMap((project) => project.stack)));
 
 function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
+  const { t } = useLocale();
   const reduceMotion = useReducedMotion();
   return (
     <motion.article
@@ -326,15 +330,15 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
       <div className="project-card__visual">
         <ProjectVisual project={project} compact />
         <span className={`status-pill status-pill--${project.status === "Activo" ? "active" : "progress"}`}>
-          <span aria-hidden="true" />{project.status}
+          <span aria-hidden="true" />{t(project.status)}
         </span>
       </div>
       <div className="project-card__body">
-        <p className="project-category">{project.category}</p>
-        <h3>{project.title}</h3>
-        <p>{project.shortDescription}</p>
+        <p className="project-category">{t(project.category)}</p>
+        <h3>{t(project.title)}</h3>
+        <p>{t(project.shortDescription)}</p>
         {project.stack.length ? (
-          <div className="stack-list" aria-label="Tecnologías verificadas">
+          <div className="stack-list" aria-label={t("Tecnologías verificadas")}>
             {project.stack.map((item) => <span key={item}>{item}</span>)}
           </div>
         ) : null}
@@ -342,16 +346,16 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
           <div className="project-card__links">
             {project.demoUrl ? (
               <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">
-                Ver sitio en vivo <ExternalLink size={16} />
+                {t("Ver sitio en vivo")} <ExternalLink size={16} />
               </a>
             ) : null}
             <button className="text-button" type="button" onClick={() => onOpen(project)}>
-              Ver caso de estudio <ArrowRight size={16} />
+              {t("Ver caso de estudio")} <ArrowRight size={16} />
             </button>
           </div>
           <span className="project-availability">
-            {project.private ? <><LockKeyhole size={14} /> Código privado</> : null}
-            {!project.demoUrl ? <><Gauge size={14} /> En desarrollo</> : null}
+            {project.private ? <><LockKeyhole size={14} /> {t("Código privado")}</> : null}
+            {!project.demoUrl ? <><Gauge size={14} /> {t("En desarrollo")}</> : null}
           </span>
         </div>
       </div>
@@ -360,6 +364,7 @@ function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: 
 }
 
 function ProjectGallery({ project }: { project: Project }) {
+  const { t } = useLocale();
   const captures = [...project.captures].sort((first, second) => first.order - second.order);
   const [activeIndex, setActiveIndex] = useState(0);
   const reduceMotion = useReducedMotion();
@@ -398,9 +403,9 @@ function ProjectGallery({ project }: { project: Project }) {
   };
 
   return (
-    <section className="project-gallery" aria-label={`Galería de ${project.title}`}>
+    <section className="project-gallery" aria-label={`${t("Galería de")} ${t(project.title)}`}>
       <div className="project-gallery__header">
-        <div><span>Recorrido del producto</span><h3>Pantallas reales del sistema</h3></div>
+        <div><span>{t("Recorrido del producto")}</span><h3>{t("Pantallas reales del sistema")}</h3></div>
         <strong>{String(activeIndex + 1).padStart(2, "0")} / {String(captures.length).padStart(2, "0")}</strong>
       </div>
       <div
@@ -421,7 +426,7 @@ function ProjectGallery({ project }: { project: Project }) {
             <Image
               unoptimized
               src={activeCapture.src}
-              alt={activeCapture.alt}
+              alt={t(activeCapture.alt)}
               width={1600}
               height={900}
               loading={activeIndex === 0 ? "eager" : "lazy"}
@@ -438,20 +443,20 @@ function ProjectGallery({ project }: { project: Project }) {
           transition={{ duration: 0.22 }}
           aria-live="polite"
         >
-          <span>Pantalla actual · {activeCapture.module}</span>
-          <h4>{activeCapture.title}</h4>
-          <p>{activeCapture.description}</p>
+          <span>{t("Pantalla actual")} · {t(activeCapture.module)}</span>
+          <h4>{t(activeCapture.title)}</h4>
+          <p>{t(activeCapture.description)}</p>
         </motion.div>
-        <div className="project-gallery__navigation" aria-label="Navegar entre capturas">
-          <button type="button" onClick={() => goToCapture(activeIndex - 1)} aria-label="Ver captura anterior">
+        <div className="project-gallery__navigation" aria-label={t("Navegar entre capturas")}>
+          <button type="button" onClick={() => goToCapture(activeIndex - 1)} aria-label={t("Ver captura anterior")}>
             <ChevronLeft size={19} />
           </button>
-          <button type="button" onClick={() => goToCapture(activeIndex + 1)} aria-label="Ver captura siguiente">
+          <button type="button" onClick={() => goToCapture(activeIndex + 1)} aria-label={t("Ver captura siguiente")}>
             <ChevronRight size={19} />
           </button>
         </div>
       </div>
-      <div className="project-gallery__thumbs" aria-label="Seleccionar captura">
+      <div className="project-gallery__thumbs" aria-label={t("Seleccionar captura")}>
         {captures.map((capture, index) => (
           <button
             ref={(element) => { thumbnailRefs.current[index] = element; }}
@@ -459,7 +464,7 @@ function ProjectGallery({ project }: { project: Project }) {
             key={capture.src}
             className={index === activeIndex ? "active" : ""}
             onClick={() => goToCapture(index)}
-            aria-label={`Ver ${capture.title}`}
+            aria-label={`${t("Ver")} ${t(capture.title)}`}
             aria-pressed={index === activeIndex}
             aria-current={index === activeIndex ? "true" : undefined}
           >
@@ -473,25 +478,26 @@ function ProjectGallery({ project }: { project: Project }) {
 }
 
 function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
+  const { t } = useLocale();
   return (
     <ModalShell onClose={onClose} labelId="project-modal-title" wide>
       <div className="project-modal">
         <div className="project-modal__visual"><ProjectVisual project={project} /></div>
         <div className="project-modal__content">
-          <span className="section-kicker"><span /> Caso de estudio</span>
-          <h2 id="project-modal-title">{project.title}</h2>
-          <p className="project-modal__lead">{project.fullDescription}</p>
+          <span className="section-kicker"><span /> {t("Caso de estudio")}</span>
+          <h2 id="project-modal-title">{t(project.title)}</h2>
+          <p className="project-modal__lead">{t(project.fullDescription)}</p>
           <div className="case-grid">
-            <div><span>El problema</span><p>{project.problem}</p></div>
-            <div><span>La solución</span><p>{project.solution}</p></div>
+            <div><span>{t("El problema")}</span><p>{t(project.problem)}</p></div>
+            <div><span>{t("La solución")}</span><p>{t(project.solution)}</p></div>
           </div>
-          <blockquote>{project.focus}</blockquote>
+          <blockquote>{t(project.focus)}</blockquote>
           <div className="feature-list">
-            {project.features.map((feature) => <span key={feature}><Check size={15} />{feature}</span>)}
+            {project.features.map((feature) => <span key={feature}><Check size={15} />{t(feature)}</span>)}
           </div>
           <div className="modal-actions">
-            {project.demoUrl ? <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">Ver sitio en vivo <ExternalLink size={16} /></a> : <span className="button button--disabled"><Gauge size={16} /> En desarrollo</span>}
-            {project.codeUrl ? <a className="button button--ghost" href={project.codeUrl} target="_blank" rel="noreferrer">Ver código <Code2 size={16} /></a> : <span className="button button--disabled"><LockKeyhole size={16} /> Código privado</span>}
+            {project.demoUrl ? <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">{t("Ver sitio en vivo")} <ExternalLink size={16} /></a> : <span className="button button--disabled"><Gauge size={16} /> {t("En desarrollo")}</span>}
+            {project.codeUrl ? <a className="button button--ghost" href={project.codeUrl} target="_blank" rel="noreferrer">{t("Ver código")} <Code2 size={16} /></a> : <span className="button button--disabled"><LockKeyhole size={16} /> {t("Código privado")}</span>}
           </div>
         </div>
         <ProjectGallery project={project} />
@@ -501,6 +507,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 }
 
 function CvModal({ onClose }: { onClose: () => void }) {
+  const { t } = useLocale();
   const [available, setAvailable] = useState<boolean | null>(null);
   useEffect(() => {
     let active = true;
@@ -516,26 +523,26 @@ function CvModal({ onClose }: { onClose: () => void }) {
         <div className="cv-modal__header">
           <BrandMark compact />
           <div>
-            <span>Currículum profesional</span>
+            <span>{t("Currículum profesional")}</span>
             <h2 id="cv-modal-title">Juan David Idarraga</h2>
           </div>
         </div>
         {available === null ? (
-          <div className="cv-empty"><span className="loading-dot" /> Verificando documento…</div>
+          <div className="cv-empty"><span className="loading-dot" /> {t("Verificando documento…")}</div>
         ) : available ? (
-          <iframe className="cv-preview" src={CV_PATH} title="Currículum de Juan David Idarraga" />
+          <iframe className="cv-preview" src={CV_PATH} title={t("Currículum de Juan David Idarraga")} />
         ) : (
           <div className="cv-empty">
             <FileText size={34} />
-            <h3>El documento todavía no está disponible</h3>
-            <p>Agrega el PDF en <code>public/documents/cv-juan-david-idarraga.pdf</code>. Mientras tanto, puedes solicitarlo directamente por correo.</p>
-            <a className="button button--gold" href={`mailto:${contactInfo.email}?subject=Solicitud%20de%20CV`}>Solicitar por correo <Mail size={16} /></a>
+            <h3>{t("El documento todavía no está disponible")}</h3>
+            <p>{t("Puedes solicitarlo directamente por correo.")}</p>
+            <a className="button button--gold" href={`mailto:${contactInfo.email}?subject=${encodeURIComponent(t("Solicitud de CV"))}`}>{t("Solicitar por correo")} <Mail size={16} /></a>
           </div>
         )}
         {available ? (
           <div className="modal-actions">
-            <a className="button button--gold" href={CV_PATH} download>Descargar PDF <Download size={16} /></a>
-            <a className="button button--ghost" href={CV_WORD_PATH} download>Descargar Word <FileText size={16} /></a>
+            <a className="button button--gold" href={CV_PATH} download>{t("Descargar PDF")} <Download size={16} /></a>
+            <a className="button button--ghost" href={CV_WORD_PATH} download>{t("Descargar Word")} <FileText size={16} /></a>
           </div>
         ) : null}
       </div>
@@ -544,6 +551,7 @@ function CvModal({ onClose }: { onClose: () => void }) {
 }
 
 function ContactForm() {
+  const { t } = useLocale();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -557,10 +565,10 @@ function ContactForm() {
     const email = String(values.email || "").trim();
     const projectType = String(values.projectType || "").trim();
     const message = String(values.message || "").trim();
-    if (name.length < 2) nextErrors.name = "Escribe tu nombre.";
-    if (!/^\S+@\S+\.\S+$/.test(email)) nextErrors.email = "Ingresa un correo válido.";
-    if (!projectType) nextErrors.projectType = "Selecciona un tipo de proyecto.";
-    if (message.length < 15) nextErrors.message = "Cuéntame un poco más (mínimo 15 caracteres).";
+    if (name.length < 2) nextErrors.name = t("Escribe tu nombre.");
+    if (!/^\S+@\S+\.\S+$/.test(email)) nextErrors.email = t("Ingresa un correo válido.");
+    if (!projectType) nextErrors.projectType = t("Selecciona un tipo de proyecto.");
+    if (message.length < 15) nextErrors.message = t("Cuéntame un poco más (mínimo 15 caracteres).");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
       setStatus("error");
@@ -569,13 +577,13 @@ function ContactForm() {
     setStatus("loading");
     const company = String(values.company || "").trim();
     const budget = String(values.budget || "").trim();
-    const subject = encodeURIComponent(`Consulta de proyecto: ${projectType}`);
+    const subject = encodeURIComponent(`${t("Consulta de proyecto")}: ${projectType}`);
     const body = encodeURIComponent([
-      `Hola Juan David, soy ${name}.`,
-      company ? `Empresa: ${company}` : "",
-      `Correo: ${email}`,
-      `Tipo de proyecto: ${projectType}`,
-      budget ? `Presupuesto aproximado: ${budget}` : "",
+      `${t("Hola Juan David, soy")} ${name}.`,
+      company ? `${t("Empresa")}: ${company}` : "",
+      `${t("Correo")}: ${email}`,
+      `${t("Tipo de proyecto")}: ${projectType}`,
+      budget ? `${t("Presupuesto aproximado")}: ${budget}` : "",
       "",
       message,
     ].filter(Boolean).join("\n"));
@@ -588,21 +596,37 @@ function ContactForm() {
   return (
     <form className="contact-form" onSubmit={handleSubmit} noValidate>
       <div className="form-row">
-        <label>Nombre *<input name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} />{errors.name ? <small>{errors.name}</small> : null}</label>
-        <label>Correo *<input name="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} />{errors.email ? <small>{errors.email}</small> : null}</label>
+        <label>{t("Nombre")} *<input name="name" autoComplete="name" aria-invalid={Boolean(errors.name)} />{errors.name ? <small>{errors.name}</small> : null}</label>
+        <label>{t("Correo")} *<input name="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} />{errors.email ? <small>{errors.email}</small> : null}</label>
       </div>
       <div className="form-row">
-        <label>Empresa <input name="company" autoComplete="organization" /></label>
-        <label>Tipo de proyecto *<select name="projectType" defaultValue="" aria-invalid={Boolean(errors.projectType)}><option value="" disabled>Selecciona una opción</option>{contactTypes.map((type) => <option key={type}>{type}</option>)}</select>{errors.projectType ? <small>{errors.projectType}</small> : null}</label>
+        <label>{t("Empresa")} <input name="company" autoComplete="organization" /></label>
+        <label>{t("Tipo de proyecto")} *<select name="projectType" defaultValue="" aria-invalid={Boolean(errors.projectType)}><option value="" disabled>{t("Selecciona una opción")}</option>{contactTypes.map((type) => <option key={type}>{t(type)}</option>)}</select>{errors.projectType ? <small>{errors.projectType}</small> : null}</label>
       </div>
-      <label>Presupuesto aproximado <select name="budget" defaultValue=""><option value="">Prefiero conversarlo</option><option>Menos de $1.000 USD</option><option>$1.000 – $3.000 USD</option><option>$3.000 – $7.000 USD</option><option>Más de $7.000 USD</option></select></label>
-      <label>Mensaje *<textarea name="message" rows={5} aria-invalid={Boolean(errors.message)} placeholder="Describe el problema que necesitas resolver…" />{errors.message ? <small>{errors.message}</small> : null}</label>
+      <label>{t("Presupuesto aproximado")} <select name="budget" defaultValue=""><option value="">{t("Prefiero conversarlo")}</option><option>{t("Menos de $1.000 USD")}</option><option>{t("$1.000 – $3.000 USD")}</option><option>{t("$3.000 – $7.000 USD")}</option><option>{t("Más de $7.000 USD")}</option></select></label>
+      <label>{t("Mensaje")} *<textarea name="message" rows={5} aria-invalid={Boolean(errors.message)} placeholder={t("Describe el problema que necesitas resolver…")} />{errors.message ? <small>{errors.message}</small> : null}</label>
       <div className="form-submit">
-        <button className="button button--gold" type="submit" disabled={status === "loading"}>{status === "loading" ? "Preparando…" : "Preparar correo"}<Send size={16} /></button>
-        <p aria-live="polite">{status === "success" ? "Correo preparado en tu aplicación. Revísalo antes de enviarlo." : status === "error" ? "Revisa los campos marcados." : "El formulario prepara un correo; no almacena ni envía datos automáticamente."}</p>
+        <button className="button button--gold" type="submit" disabled={status === "loading"}>{status === "loading" ? t("Preparando…") : t("Preparar correo")}<Send size={16} /></button>
+        <p aria-live="polite">{status === "success" ? t("Correo preparado en tu aplicación. Revísalo antes de enviarlo.") : status === "error" ? t("Revisa los campos marcados.") : t("El formulario prepara un correo; no almacena ni envía datos automáticamente.")}</p>
       </div>
     </form>
   );
+}
+
+function readLanguage() {
+  try {
+    return window.localStorage.getItem("language");
+  } catch {
+    return null;
+  }
+}
+
+function saveLanguage(language: Locale) {
+  try {
+    window.localStorage.setItem("language", language);
+  } catch {
+    // Sin almacenamiento el cambio funciona igual, solo no se recuerda.
+  }
 }
 
 function useDocumentVisibility() {
@@ -636,7 +660,21 @@ function useSectionVisibility(id: string) {
   return visible;
 }
 
-export function PortfolioSite() {
+export function PortfolioSite({ locale = "es" }: { locale?: Locale }) {
+  return (
+    <LocaleContext.Provider value={locale}>
+      <PortfolioContent />
+    </LocaleContext.Provider>
+  );
+}
+
+function PortfolioContent() {
+  const { t, locale } = useLocale();
+
+  // Recuerdo el idioma elegido: quien eligió inglés vuelve a verlo al entrar por la raíz.
+  useEffect(() => {
+    if (locale === "es" && readLanguage() === "en") window.location.replace(`/en/${window.location.hash}`);
+  }, [locale]);
   // Mantengo aquí el estado de las experiencias que se coordinan entre secciones.
   const reduceMotion = useReducedMotion();
   const pageVisible = useDocumentVisibility();
@@ -764,21 +802,24 @@ export function PortfolioSite() {
     <>
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
       <header className={`site-header${scrolled ? " site-header--scrolled" : ""}`}>
-        <a className="brand-link" href="#inicio" aria-label="Ir al inicio"><BrandMark compact /><span><b>Juan David</b><small>Software & datos</small></span></a>
-        <nav className="desktop-nav" aria-label="Navegación principal">
-          {navigation.map((item) => <a key={item.href} href={item.href} className={activeSection === item.href.slice(1) ? "active" : ""}>{item.label}</a>)}
+        <a className="brand-link" href="#inicio" aria-label={t("Ir al inicio")}><BrandMark compact /><span><b>Juan David</b><small>{t("Software & datos")}</small></span></a>
+        <nav className="desktop-nav" aria-label={t("Navegación principal")}>
+          {navigation.map((item) => <a key={item.href} href={item.href} className={activeSection === item.href.slice(1) ? "active" : ""}>{t(item.label)}</a>)}
         </nav>
-        <a className="button button--header" href="#contacto">Contáctame <ArrowRight size={15} /></a>
-        <button className="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu /></button>
+        <div className="header-actions">
+          <a className="language-toggle" href={locale === "es" ? "/en/" : "/"} hrefLang={locale === "es" ? "en" : "es"} lang={locale === "es" ? "en" : "es"} aria-label={locale === "es" ? "View in English" : "Ver en español"} onClick={() => saveLanguage(locale === "es" ? "en" : "es")}>{locale === "es" ? "EN" : "ES"}</a>
+          <a className="button button--header" href="#contacto">{t("Contáctame")} <ArrowRight size={15} /></a>
+          <button className="menu-toggle" type="button" aria-label={t("Abrir menú")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu /></button>
+        </div>
       </header>
 
       <AnimatePresence>
         {menuOpen ? (
           <motion.div className="mobile-menu" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <motion.div className="mobile-menu__panel" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 260, damping: 28 }}>
-              <div className="mobile-menu__top"><BrandMark compact /><button type="button" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú"><X /></button></div>
-              <nav aria-label="Navegación móvil">{navigation.map((item, index) => <motion.a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} initial={{ opacity: 0, x: 22 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.05 }}><span>0{index + 1}</span>{item.label}<ChevronRight /></motion.a>)}</nav>
-              <a className="button button--gold" href="#contacto" onClick={() => setMenuOpen(false)}>Hablemos <ArrowRight size={16} /></a>
+              <div className="mobile-menu__top"><BrandMark compact /><button type="button" onClick={() => setMenuOpen(false)} aria-label={t("Cerrar menú")}><X /></button></div>
+              <nav aria-label={t("Navegación móvil")}>{navigation.map((item, index) => <motion.a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} initial={{ opacity: 0, x: 22 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.05 }}><span>0{index + 1}</span>{t(item.label)}<ChevronRight /></motion.a>)}</nav>
+              <a className="button button--gold" href="#contacto" onClick={() => setMenuOpen(false)}>{t("Hablemos")} <ArrowRight size={16} /></a>
             </motion.div>
           </motion.div>
         ) : null}
@@ -790,35 +831,35 @@ export function PortfolioSite() {
           <motion.div className="hero-glow" style={reduceMotion ? undefined : { y: heroParallax }} aria-hidden="true" />
           <div className="hero__content">
             <div className="hero__copy">
-              <motion.span className="hero-eyebrow" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>{personalInfo.eyebrow}<span /></motion.span>
+              <motion.span className="hero-eyebrow" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>{t(personalInfo.eyebrow)}<span /></motion.span>
               <motion.h1 initial={reduceMotion ? false : { opacity: 0, y: 34 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, delay: 0.2 }}>
                 <span className="hero-name">Juan David</span>
                 <span className="metallic-text">Idarraga</span>
                 <span className="metallic-text hero-surname-last">Bolaños</span>
               </motion.h1>
-              <div className="profession-line" aria-live="polite"><span>Especialidad</span><AnimatePresence mode="wait"><motion.strong key={professionIndex} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -12 }} transition={{ duration: 0.35 }}>{personalInfo.professions[professionIndex]}</motion.strong></AnimatePresence></div>
-              <motion.p className="hero-summary" initial={reduceMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.42 }}>{personalInfo.summary}</motion.p>
+              <div className="profession-line" aria-live="polite"><span>{t("Especialidad")}</span><AnimatePresence mode="wait"><motion.strong key={professionIndex} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -12 }} transition={{ duration: 0.35 }}>{t(personalInfo.professions[professionIndex])}</motion.strong></AnimatePresence></div>
+              <motion.p className="hero-summary" initial={reduceMotion ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.42 }}>{t(personalInfo.summary)}</motion.p>
               <motion.div className="hero-actions" initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.55 }}>
-                <a className="button button--gold" href="#proyectos">Ver proyectos <ArrowDown size={16} /></a>
-                <a className="button button--ghost" href="#contacto">Contáctame</a>
-                <button className="button button--text" type="button" onClick={() => setCvOpen(true)}>Ver CV <FileText size={16} /></button>
+                <a className="button button--gold" href="#proyectos">{t("Ver proyectos")} <ArrowDown size={16} /></a>
+                <a className="button button--ghost" href="#contacto">{t("Contáctame")}</a>
+                <button className="button button--text" type="button" onClick={() => setCvOpen(true)}>{t("Ver CV")} <FileText size={16} /></button>
               </motion.div>
               <motion.div className="hero-proof" initial={reduceMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.75 }}>
-                <span><Terminal size={16} /> Tecnología</span><i /><span><BriefcaseBusiness size={16} /> Operación</span><i /><span><BarChart3 size={16} /> Datos</span>
+                <span><Terminal size={16} /> {t("Tecnología")}</span><i /><span><BriefcaseBusiness size={16} /> {t("Operación")}</span><i /><span><BarChart3 size={16} /> {t("Datos")}</span>
               </motion.div>
             </div>
             <motion.div className="hero__visual" initial={reduceMotion ? false : { opacity: 0, scale: 0.92, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.25 }}>
               <div className="orbital-system">
                 <span className="orbit orbit--one" /><span className="orbit orbit--two" /><span className="orbit orbit--three" />
                 <div className="hero-brand"><Medallion3D active={heroInView && pageVisible} reduceMotion={Boolean(reduceMotion)} fallback={<BrandMark />} /></div>
-                <div className="orbit-tag orbit-tag--top"><Network size={15} /><span>Arquitectura<b>Escalable</b></span></div>
-                <div className="orbit-tag orbit-tag--right"><Database size={15} /><span>Datos<b>Conectados</b></span></div>
-                <div className="orbit-tag orbit-tag--bottom"><ClipboardCheck size={15} /><span>Operación<b>Controlada</b></span></div>
+                <div className="orbit-tag orbit-tag--top"><Network size={15} /><span>{t("Arquitectura")}<b>{t("Escalable")}</b></span></div>
+                <div className="orbit-tag orbit-tag--right"><Database size={15} /><span>{t("Datos")}<b>{t("Conectados")}</b></span></div>
+                <div className="orbit-tag orbit-tag--bottom"><ClipboardCheck size={15} /><span>{t("Operación")}<b>{t("Controlada")}</b></span></div>
                 <i className="node node--one" /><i className="node node--two" /><i className="node node--three" /><i className="node node--four" />
               </div>
             </motion.div>
           </div>
-          <a className="scroll-cue" href="#sobre-mi"><span>Explorar</span><i><ArrowDown size={15} /></i></a>
+          <a className="scroll-cue" href="#sobre-mi"><span>{t("Explorar")}</span><i><ArrowDown size={15} /></i></a>
         </section>
 
         <div className="stack-ribbon" aria-hidden="true">
@@ -827,16 +868,16 @@ export function PortfolioSite() {
 
         <section className="section section--about" id="sobre-mi">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="01 · Perfil" title="Ingeniería que entiende la operación" description="No se trata solo de escribir código: se trata de comprender qué debe mejorar y construir la herramienta adecuada." /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("01 · Perfil")} title={t("Ingeniería que entiende la operación")} description={t("No se trata solo de escribir código: se trata de comprender qué debe mejorar y construir la herramienta adecuada.")} /></Reveal>
             <div className="about-layout">
               <Reveal className="about-card profile-card">
-                <div className="profile-card__top"><BrandMark /><div><span>Perfil profesional</span><strong>Software · Mobile · Datos</strong></div></div>
-                <div className="profile-card__stats"><span><b>POS</b>Operaciones</span><span><b>WEB</b>Plataformas</span><span><b>DATA</b>Decisiones</span></div>
-                <div className="profile-signal"><i /><span>Disponible para nuevos desafíos</span></div>
+                <div className="profile-card__top"><BrandMark /><div><span>{t("Perfil profesional")}</span><strong>{t("Software · Mobile · Datos")}</strong></div></div>
+                <div className="profile-card__stats"><span><b>POS</b>{t("Operaciones")}</span><span><b>WEB</b>{t("Plataformas")}</span><span><b>DATA</b>{t("Decisiones")}</span></div>
+                <div className="profile-signal"><i /><span>{t("Disponible para nuevos desafíos")}</span></div>
               </Reveal>
               <Reveal className="about-copy">
-                {personalInfo.about.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                <blockquote><Sparkles size={20} />{personalInfo.differentiator}</blockquote>
+                {personalInfo.about.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}
+                <blockquote><Sparkles size={20} />{t(personalInfo.differentiator)}</blockquote>
               </Reveal>
             </div>
           </div>
@@ -844,41 +885,41 @@ export function PortfolioSite() {
 
         <section className="section section--projects" id="proyectos">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="02 · Trabajo seleccionado" title="Proyectos destacados" description="Soluciones pensadas desde el problema operativo hasta la experiencia final." /></Reveal>
-            <div className="project-filters" role="group" aria-label="Filtrar proyectos">
+            <Reveal><SectionHeading eyebrow={t("02 · Trabajo seleccionado")} title={t("Proyectos destacados")} description={t("Soluciones pensadas desde el problema operativo hasta la experiencia final.")} /></Reveal>
+            <div className="project-filters" role="group" aria-label={t("Filtrar proyectos")}>
               {projectFilters.map((filter) => (
                 <button type="button" key={filter.value} className={filter.value === projectFilter ? "active" : ""} aria-pressed={filter.value === projectFilter} onClick={() => setProjectFilter(filter.value)}>
-                  {filter.label}<span>{filter.value === "all" ? projects.length : projects.filter((project) => project.visual === filter.value).length}</span>
+                  {t(filter.label)}<span>{filter.value === "all" ? projects.length : projects.filter((project) => project.visual === filter.value).length}</span>
                 </button>
               ))}
             </div>
             <div className="projects-grid">{projects.filter((project) => project.featured && (projectFilter === "all" || project.visual === projectFilter)).map((project) => <ProjectCard key={project.id} project={project} onOpen={setSelectedProject} />)}</div>
-            <Reveal className="project-note"><CircleDot size={17} /><p>Cada caso de estudio incluye capturas reales, ordenadas según el recorrido operativo de su sistema.</p></Reveal>
+            <Reveal className="project-note"><CircleDot size={17} /><p>{t("Cada caso de estudio incluye capturas reales, ordenadas según el recorrido operativo de su sistema.")}</p></Reveal>
           </div>
         </section>
 
         <section className="section section--journey" id="recorrido">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="03 · En acción" title="Un pedido, de principio a fin" description="Así se conectan los sistemas de venta que construyo: cada pantalla recibe lo que necesita, sin repetir datos." /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("03 · En acción")} title={t("Un pedido, de principio a fin")} description={t("Así se conectan los sistemas de venta que construyo: cada pantalla recibe lo que necesita, sin repetir datos.")} /></Reveal>
             <OrderJourney active={journeyInView && pageVisible} />
           </div>
         </section>
 
         <section className="section section--technologies" id="tecnologias">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="04 · Capacidades" title="Stack tecnológico" description="Un ecosistema que se mueve conmigo: cada grupo reúne herramientas que utilizo para resolver una parte distinta del producto." /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("04 · Capacidades")} title={t("Stack tecnológico")} description={t("Un ecosistema que se mueve conmigo: cada grupo reúne herramientas que utilizo para resolver una parte distinta del producto.")} /></Reveal>
             <Reveal className="technology-showcase">
               <div className="technology-showcase__ambient" aria-hidden="true"><i /><i /><i /></div>
               <div className="technology-showcase__header">
                 <div className="technology-category" aria-live="polite">
                   <span><Layers3 size={17} /></span>
-                  <div><small>Categoría activa</small><strong>{activeTechnologySlide.category}</strong></div>
+                  <div><small>{t("Categoría activa")}</small><strong>{t(activeTechnologySlide.category)}</strong></div>
                 </div>
                 <div className="technology-controls">
-                  <button type="button" onClick={() => changeTechnologySlide(-1)} aria-label="Ver tecnologías anteriores"><ChevronLeft size={18} /></button>
+                  <button type="button" onClick={() => changeTechnologySlide(-1)} aria-label={t("Ver tecnologías anteriores")}><ChevronLeft size={18} /></button>
                   <span>{String(techSlideIndex + 1).padStart(2, "0")} / {String(technologySlides.length).padStart(2, "0")}</span>
-                  <button type="button" onClick={() => setTechPaused((value) => !value)} aria-label={techPaused ? "Reanudar carrusel de tecnologías" : "Pausar carrusel de tecnologías"}>{techPaused ? <Play size={16} /> : <Pause size={16} />}</button>
-                  <button type="button" onClick={() => changeTechnologySlide(1)} aria-label="Ver tecnologías siguientes"><ChevronRight size={18} /></button>
+                  <button type="button" onClick={() => setTechPaused((value) => !value)} aria-label={techPaused ? t("Reanudar carrusel de tecnologías") : t("Pausar carrusel de tecnologías")}>{techPaused ? <Play size={16} /> : <Pause size={16} />}</button>
+                  <button type="button" onClick={() => changeTechnologySlide(1)} aria-label={t("Ver tecnologías siguientes")}><ChevronRight size={18} /></button>
                 </div>
               </div>
               <div className="technology-stage">
@@ -903,7 +944,7 @@ export function PortfolioSite() {
                       >
                         <div className="technology-card__number">{String(index + 1).padStart(2, "0")}</div>
                         <div className="technology-card__icon"><Code2 size={19} /></div>
-                        <div><h3>{technology.name}</h3><span>{technology.level}</span><p>{technology.detail}</p></div>
+                        <div><h3>{t(technology.name)}</h3><span>{t(technology.level)}</span><p>{t(technology.detail)}</p></div>
                         <div className="technology-card__signal" aria-hidden="true"><i /><i /><i /></div>
                       </motion.article>
                     ))}
@@ -911,17 +952,17 @@ export function PortfolioSite() {
                 </AnimatePresence>
               </div>
               <div className="technology-showcase__footer">
-                <span>{techPaused ? "Rotación pausada" : "Cambio automático cada 5 segundos"}</span>
+                <span>{techPaused ? t("Rotación pausada") : t("Cambio automático cada 5 segundos")}</span>
                 <div className="technology-progress" aria-hidden="true"><motion.i key={`${activeTechnologySlide.key}-${techPaused}`} initial={{ scaleX: 0 }} animate={{ scaleX: techPaused || reduceMotion ? 0 : 1 }} transition={{ duration: 9, ease: "linear" }} /></div>
               </div>
             </Reveal>
             <Reveal className="languages-panel">
-              <div className="languages-panel__heading"><span><Globe2 size={21} /></span><div><small>Comunicación</small><h3>Idiomas de dominio</h3></div></div>
+              <div className="languages-panel__heading"><span><Globe2 size={21} /></span><div><small>{t("Comunicación")}</small><h3>{t("Idiomas de dominio")}</h3></div></div>
               <div className="languages-grid">
                 {languages.map((language) => (
                   <motion.article className="language-card" key={language.name} whileHover={reduceMotion ? undefined : { y: -6, rotateZ: language.shortCode === "ES" ? -1 : 1 }}>
                     <span className="language-code">{language.shortCode}</span>
-                    <div><h4>{language.name}</h4><p>{language.label}</p><div className="language-stars" aria-label={`${language.proficiency} de 5 estrellas`}>{Array.from({ length: 5 }, (_, index) => <Star key={index} size={18} fill={index < language.proficiency ? "currentColor" : "none"} className={index < language.proficiency ? "filled" : ""} />)}</div></div>
+                    <div><h4>{t(language.name)}</h4><p>{t(language.label)}</p><div className="language-stars" aria-label={`${language.proficiency} ${t("de 5 estrellas")}`}>{Array.from({ length: 5 }, (_, index) => <Star key={index} size={18} fill={index < language.proficiency ? "currentColor" : "none"} className={index < language.proficiency ? "filled" : ""} />)}</div></div>
                     <strong>{language.proficiency}/5</strong>
                   </motion.article>
                 ))}
@@ -932,12 +973,12 @@ export function PortfolioSite() {
 
         <section className="section section--services" id="servicios">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="05 · Servicios" title="Soluciones que puedo desarrollar" description="Selecciona una para ver qué resuelve y en qué tipo de negocio se aplica." /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("05 · Servicios")} title={t("Soluciones que puedo desarrollar")} description={t("Selecciona una para ver qué resuelve y en qué tipo de negocio se aplica.")} /></Reveal>
             <div className="service-experience">
               <div className="service-experience__texture" aria-hidden="true"><span /><span /><span /><i /><i /><i /></div>
               <div className="service-vault">
-                <div className="service-vault__header"><span>Servicios</span><strong>{services.length} disponibles</strong></div>
-                <div className="service-vault__rail" role="group" aria-label="Servicios disponibles">
+                <div className="service-vault__header"><span>{t("Servicios")}</span><strong>{services.length} {t("disponibles")}</strong></div>
+                <div className="service-vault__rail" role="group" aria-label={t("Servicios disponibles")}>
                   {services.map((service, index) => {
                     const Icon = serviceIcons[service.icon] || Layers3;
                     const active = index === serviceIndex;
@@ -947,7 +988,7 @@ export function PortfolioSite() {
                         key={service.name}
                         className={active ? "active" : ""}
                         onClick={() => changeService(index)}
-                        aria-label={service.name}
+                        aria-label={t(service.name)}
                         aria-pressed={active}
                         initial={reduceMotion ? false : { opacity: 0, scale: 0.55, rotateZ: -12 }}
                         whileInView={{ opacity: 1, scale: 1, rotateZ: 0 }}
@@ -957,7 +998,7 @@ export function PortfolioSite() {
                       >
                         <span className="service-vault__number">{String(index + 1).padStart(2, "0")}</span>
                         <span className="service-vault__icon"><Icon size={19} /></span>
-                        <span className="service-vault__name">{service.name}</span>
+                        <span className="service-vault__name">{t(service.name)}</span>
                         <span className="service-vault__state"><Check size={13} /></span>
                       </motion.button>
                     );
@@ -978,22 +1019,22 @@ export function PortfolioSite() {
                     <div className="service-spotlight__scan" aria-hidden="true" />
                     <div className="service-spotlight__top">
                       <motion.span className="service-spotlight__icon" initial={reduceMotion ? false : { rotate: -180, scale: 0 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: "spring", stiffness: 180, damping: 13, delay: 0.18 }}><ActiveServiceIcon size={34} /></motion.span>
-                      <div><small>Capacidad {String(serviceIndex + 1).padStart(2, "0")}</small><span><Check size={13} /> Disponible</span></div>
+                      <div><small>{t("Capacidad")} {String(serviceIndex + 1).padStart(2, "0")}</small><span><Check size={13} /> {t("Disponible")}</span></div>
                     </div>
-                    <motion.h3 initial={reduceMotion ? false : { opacity: 0, x: -45 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>{activeService.name}</motion.h3>
-                    <motion.p className="service-spotlight__description" initial={reduceMotion ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>{activeService.description}</motion.p>
-                    <div className="service-spotlight__application"><span>Aplicación real</span><p>{activeService.application}</p></div>
+                    <motion.h3 initial={reduceMotion ? false : { opacity: 0, x: -45 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }}>{t(activeService.name)}</motion.h3>
+                    <motion.p className="service-spotlight__description" initial={reduceMotion ? false : { opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>{t(activeService.description)}</motion.p>
+                    <div className="service-spotlight__application"><span>{t("Aplicación real")}</span><p>{t(activeService.application)}</p></div>
                     <div className="service-spotlight__actions">
-                      <a className="button button--gold" href="#contacto">Iniciar proyecto <ArrowRight size={16} /></a>
-                      <span>{servicePaused ? "Exploración pausada" : "Exploración automática activa"}</span>
+                      <a className="button button--gold" href="#contacto">{t("Iniciar proyecto")} <ArrowRight size={16} /></a>
+                      <span>{servicePaused ? t("Exploración pausada") : t("Exploración automática activa")}</span>
                     </div>
                   </motion.article>
                 </AnimatePresence>
                 <div className="service-stage__controls">
-                  <button type="button" onClick={() => stepService(-1)} aria-label="Servicio anterior"><ChevronLeft size={18} /></button>
+                  <button type="button" onClick={() => stepService(-1)} aria-label={t("Servicio anterior")}><ChevronLeft size={18} /></button>
                   <div><span>{String(serviceIndex + 1).padStart(2, "0")}</span><i /><b>{String(services.length).padStart(2, "0")}</b></div>
-                  <button type="button" onClick={() => setServicePaused((value) => !value)} aria-label={servicePaused ? "Reanudar servicios" : "Pausar servicios"}>{servicePaused ? <Play size={17} /> : <Pause size={17} />}</button>
-                  <button type="button" onClick={() => stepService(1)} aria-label="Servicio siguiente"><ChevronRight size={18} /></button>
+                  <button type="button" onClick={() => setServicePaused((value) => !value)} aria-label={servicePaused ? t("Reanudar servicios") : t("Pausar servicios")}>{servicePaused ? <Play size={17} /> : <Pause size={17} />}</button>
+                  <button type="button" onClick={() => stepService(1)} aria-label={t("Servicio siguiente")}><ChevronRight size={18} /></button>
                 </div>
               </div>
             </div>
@@ -1002,42 +1043,42 @@ export function PortfolioSite() {
 
         <section className="section section--method" id="metodologia">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="06 · Valor diferencial" title="Operaciones potenciadas con inteligencia" description="Combino comprensión del negocio, automatización e inteligencia artificial para acortar tiempos, reducir trabajo manual y transformar datos dispersos en decisiones útiles." /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("06 · Valor diferencial")} title={t("Operaciones potenciadas con inteligencia")} description={t("Combino comprensión del negocio, automatización e inteligencia artificial para acortar tiempos, reducir trabajo manual y transformar datos dispersos en decisiones útiles.")} /></Reveal>
             <Reveal className="ai-differentiator">
               <div className="ai-differentiator__content">
-                <div className="oracle-badge"><Sparkles size={16} /><span>{certifications[0].issuer}</span><b>{certifications[0].name}</b></div>
-                <h3>IA aplicada a problemas que sí importan</h3>
-                <p>Los proyectos pueden incorporar automatización, análisis inteligente y flujos asistidos por IA. No se trata de agregar tecnología por moda, sino de utilizarla para simplificar operaciones, acelerar respuestas y liberar tiempo para decisiones de mayor valor.</p>
+                <div className="oracle-badge"><Sparkles size={16} /><span>{certifications[0].issuer}</span><b>{t(certifications[0].name)}</b></div>
+                <h3>{t("IA aplicada a problemas que sí importan")}</h3>
+                <p>{t("Los proyectos pueden incorporar automatización, análisis inteligente y flujos asistidos por IA. No se trata de agregar tecnología por moda, sino de utilizarla para simplificar operaciones, acelerar respuestas y liberar tiempo para decisiones de mayor valor.")}</p>
                 <div className="ai-capability-grid">
                   {aiCapabilities.map((capability, index) => (
                     <motion.article key={capability.title} initial={reduceMotion ? false : { opacity: 0, x: -35 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.13 }}>
-                      <span>{String(index + 1).padStart(2, "0")}</span><div><h4>{capability.title}</h4><p>{capability.detail}</p></div>
+                      <span>{String(index + 1).padStart(2, "0")}</span><div><h4>{t(capability.title)}</h4><p>{t(capability.detail)}</p></div>
                     </motion.article>
                   ))}
                 </div>
               </div>
-              <div className="ai-lab" aria-label="Visualización de núcleo de inteligencia artificial">
+              <div className="ai-lab" aria-label={t("Visualización de núcleo de inteligencia artificial")}>
                 <div className="ai-lab__rings" aria-hidden="true"><i /><i /><i /><i /></div>
                 <motion.div className="ai-core" animate={reduceMotion ? undefined : { rotateY: [0, 12, -12, 0], scale: [1, 1.04, 1] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}><Bot size={54} /><span>ORACLE</span><b>AI CORE</b></motion.div>
-                <div className="ai-node ai-node--one"><Workflow size={17} /><span>Automatización</span></div>
-                <div className="ai-node ai-node--two"><Database size={17} /><span>Datos</span></div>
-                <div className="ai-node ai-node--three"><Sparkles size={17} /><span>Inteligencia</span></div>
+                <div className="ai-node ai-node--one"><Workflow size={17} /><span>{t("Automatización")}</span></div>
+                <div className="ai-node ai-node--two"><Database size={17} /><span>{t("Datos")}</span></div>
+                <div className="ai-node ai-node--three"><Sparkles size={17} /><span>{t("Inteligencia")}</span></div>
                 <div className="ai-terminal" aria-hidden="true"><span>system.ai.ready</span><i /><i /><i /><b>optimizing_workflow()</b></div>
               </div>
             </Reveal>
-            <div className="principles-grid">{principles.map((principle, index) => <Reveal className={`principle-card principle-card--${index + 1}`} key={principle.title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{principle.title}</h3><p>{principle.detail}</p><i aria-hidden="true" /></Reveal>)}</div>
+            <div className="principles-grid">{principles.map((principle, index) => <Reveal className={`principle-card principle-card--${index + 1}`} key={principle.title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{t(principle.title)}</h3><p>{t(principle.detail)}</p><i aria-hidden="true" /></Reveal>)}</div>
             <Reveal className="process-command">
-              <div className="process-command__header"><div><span>Secuencia de implementación</span><h3>Del problema a un sistema que evoluciona</h3></div><strong>{String(processStepIndex + 1).padStart(2, "0")} / {String(processSteps.length).padStart(2, "0")}</strong></div>
-              <div className="process-timeline" aria-label="Proceso de trabajo interactivo">
+              <div className="process-command__header"><div><span>{t("Secuencia de implementación")}</span><h3>{t("Del problema a un sistema que evoluciona")}</h3></div><strong>{String(processStepIndex + 1).padStart(2, "0")} / {String(processSteps.length).padStart(2, "0")}</strong></div>
+              <div className="process-timeline" aria-label={t("Proceso de trabajo interactivo")}>
                 <div className="process-timeline__track" aria-hidden="true"><motion.i className="process-progress--horizontal" animate={{ scaleX: processStepIndex / (processSteps.length - 1) }} transition={{ type: "spring", stiffness: 75, damping: 18 }} /><motion.i className="process-progress--vertical" animate={{ scaleY: processStepIndex / (processSteps.length - 1) }} transition={{ type: "spring", stiffness: 75, damping: 18 }} /></div>
                 {processSteps.map((step, index) => (
-                  <button type="button" key={step.title} className={`${index === processStepIndex ? "active" : ""}${index < processStepIndex ? " complete" : ""}`} onClick={() => setProcessStepIndex(index)} aria-label={`${step.title}: ${step.detail}`}>
-                    <motion.i animate={index === processStepIndex && !reduceMotion ? { scale: [1, 1.28, 1], rotate: [0, 8, -8, 0] } : undefined} transition={{ duration: 1.4, repeat: Infinity }}><span>{index + 1}</span></motion.i><b>{step.title}</b>
+                  <button type="button" key={step.title} className={`${index === processStepIndex ? "active" : ""}${index < processStepIndex ? " complete" : ""}`} onClick={() => setProcessStepIndex(index)} aria-label={`${t(step.title)}: ${t(step.detail)}`}>
+                    <motion.i animate={index === processStepIndex && !reduceMotion ? { scale: [1, 1.28, 1], rotate: [0, 8, -8, 0] } : undefined} transition={{ duration: 1.4, repeat: Infinity }}><span>{index + 1}</span></motion.i><b>{t(step.title)}</b>
                   </button>
                 ))}
               </div>
               <AnimatePresence mode="wait">
-                <motion.div className="process-output" key={processSteps[processStepIndex].title} initial={reduceMotion ? false : { opacity: 0, y: 24, rotateX: -25, clipPath: "inset(40% 8% 40% 8%)" }} animate={{ opacity: 1, y: 0, rotateX: 0, clipPath: "inset(0% 0% 0% 0%)" }} exit={reduceMotion ? undefined : { opacity: 0, y: -18, rotateX: 20, clipPath: "inset(45% 8% 45% 8%)" }} transition={{ type: "spring", stiffness: 110, damping: 18 }}><span>Fase activa</span><h4>{processSteps[processStepIndex].title}</h4><p>{processSteps[processStepIndex].detail}</p><i aria-hidden="true" /></motion.div>
+                <motion.div className="process-output" key={processSteps[processStepIndex].title} initial={reduceMotion ? false : { opacity: 0, y: 24, rotateX: -25, clipPath: "inset(40% 8% 40% 8%)" }} animate={{ opacity: 1, y: 0, rotateX: 0, clipPath: "inset(0% 0% 0% 0%)" }} exit={reduceMotion ? undefined : { opacity: 0, y: -18, rotateX: 20, clipPath: "inset(45% 8% 45% 8%)" }} transition={{ type: "spring", stiffness: 110, damping: 18 }}><span>{t("Fase activa")}</span><h4>{t(processSteps[processStepIndex].title)}</h4><p>{t(processSteps[processStepIndex].detail)}</p><i aria-hidden="true" /></motion.div>
               </AnimatePresence>
             </Reveal>
           </div>
@@ -1045,17 +1086,17 @@ export function PortfolioSite() {
 
         <section className="section section--contact" id="contacto">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow="07 · Contacto" title="Hablemos de tu proyecto" description="Si tienes un proyecto en mente o buscas un desarrollador comprometido, analítico y resolutivo, conversemos." /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("07 · Contacto")} title={t("Hablemos de tu proyecto")} description={t("Si tienes un proyecto en mente o buscas un desarrollador comprometido, analítico y resolutivo, conversemos.")} /></Reveal>
             <div className="contact-layout">
               <Reveal className="contact-cards">
-                <a href={`mailto:${contactInfo.email}`} className="contact-card"><span><Mail size={20} /></span><div><small>Correo</small><b>{contactInfo.email}</b></div><ArrowRight size={17} /></a>
-                <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`} className="contact-card"><span><Phone size={20} /></span><div><small>Teléfono</small><b>{contactInfo.phone}</b></div><ArrowRight size={17} /></a>
-                <div className="contact-card"><span><MapPin size={20} /></span><div><small>Ubicación</small><b>{contactInfo.location}</b></div><CircleDot size={17} /></div>
+                <a href={`mailto:${contactInfo.email}`} className="contact-card"><span><Mail size={20} /></span><div><small>{t("Correo")}</small><b>{contactInfo.email}</b></div><ArrowRight size={17} /></a>
+                <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`} className="contact-card"><span><Phone size={20} /></span><div><small>{t("Teléfono")}</small><b>{contactInfo.phone}</b></div><ArrowRight size={17} /></a>
+                <div className="contact-card"><span><MapPin size={20} /></span><div><small>{t("Ubicación")}</small><b>{contactInfo.location}</b></div><CircleDot size={17} /></div>
                 <a href={contactInfo.instagramUrl} target="_blank" rel="noreferrer" className="contact-card contact-card--instagram"><span><Camera size={20} /></span><div><small>Instagram</small><b>@emocionalj</b></div><ExternalLink size={17} /></a>
                 {professionalLinks.map((link) => (
                   <a href={link.href} target="_blank" rel="noreferrer" className="contact-card" key={link.label}><span>{link.label === "GitHub" ? <Code2 size={20} /> : <BriefcaseBusiness size={20} />}</span><div><small>{link.label}</small><b>{link.handle}</b></div><ExternalLink size={17} /></a>
                 ))}
-                <div className="contact-quick"><a className="button button--whatsapp" href={WHATSAPP_URL} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp</a><button className="button button--ghost" type="button" onClick={copyEmail}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? "Copiado" : "Copiar correo"}</button></div>
+                <div className="contact-quick"><a className="button button--whatsapp" href={whatsappUrl(t(contactInfo.whatsappMessage))} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp</a><button className="button button--ghost" type="button" onClick={copyEmail}>{copied ? <Check size={17} /> : <Copy size={17} />}{copied ? t("Copiado") : t("Copiar correo")}</button></div>
               </Reveal>
               <Reveal><ContactForm /></Reveal>
             </div>
@@ -1064,16 +1105,16 @@ export function PortfolioSite() {
       </main>
 
       <footer className="site-footer">
-        <div className="footer-brand"><BrandMark compact /><div><b>Juan David Idarraga Bolaños</b><span>Tecnología aplicada a problemas reales.</span></div></div>
-        <nav aria-label="Navegación del pie">{navigation.slice(0, 5).map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}</nav>
+        <div className="footer-brand"><BrandMark compact /><div><b>Juan David Idarraga Bolaños</b><span>{t("Tecnología aplicada a problemas reales.")}</span></div></div>
+        <nav aria-label={t("Navegación del pie")}>{navigation.slice(0, 5).map((item) => <a key={item.href} href={item.href}>{t(item.label)}</a>)}</nav>
         <div className="footer-meta"><span>© {new Date().getFullYear()} Juan David Idarraga</span><span className="footer-social">{professionalLinks.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noreferrer">{link.label}</a>)}</span><a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a></div>
       </footer>
 
       <AnimatePresence>
-        {assistantOpen ? <motion.div className="assistant-panel" role="dialog" aria-label="Accesos rápidos" initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.96 }}><div className="assistant-panel__head"><span><Bot size={18} /></span><div><b>Accesos rápidos</b><small>¿Qué quieres revisar?</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label="Cerrar accesos rápidos"><X size={18} /></button></div><div className="assistant-links"><a href="#proyectos" onClick={() => setAssistantOpen(false)}><MonitorSmartphone size={18} /><span>Ver proyectos<small>Casos y soluciones</small></span><ArrowRight size={15} /></a><a href="#servicios" onClick={() => setAssistantOpen(false)}><Layers3 size={18} /><span>Consultar servicios<small>Qué puedo desarrollar</small></span><ArrowRight size={15} /></a><a href={WHATSAPP_URL} target="_blank" rel="noreferrer"><MessageCircle size={18} /><span>Enviar WhatsApp<small>Conversación directa</small></span><ExternalLink size={15} /></a><a href={`mailto:${contactInfo.email}`}><Mail size={18} /><span>Enviar correo<small>{contactInfo.email}</small></span><ExternalLink size={15} /></a><button type="button" onClick={() => { setAssistantOpen(false); setCvOpen(true); }}><FileText size={18} /><span>Ver CV<small>Perfil profesional</small></span><ArrowRight size={15} /></button></div><p>No es un chatbot: es un centro de accesos reales.</p></motion.div> : null}
+        {assistantOpen ? <motion.div className="assistant-panel" role="dialog" aria-label={t("Accesos rápidos")} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.96 }}><div className="assistant-panel__head"><span><Bot size={18} /></span><div><b>{t("Accesos rápidos")}</b><small>{t("¿Qué quieres revisar?")}</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label={t("Cerrar accesos rápidos")}><X size={18} /></button></div><div className="assistant-links"><a href="#proyectos" onClick={() => setAssistantOpen(false)}><MonitorSmartphone size={18} /><span>{t("Ver proyectos")}<small>{t("Casos y soluciones")}</small></span><ArrowRight size={15} /></a><a href="#servicios" onClick={() => setAssistantOpen(false)}><Layers3 size={18} /><span>{t("Consultar servicios")}<small>{t("Qué puedo desarrollar")}</small></span><ArrowRight size={15} /></a><a href={whatsappUrl(t(contactInfo.whatsappMessage))} target="_blank" rel="noreferrer"><MessageCircle size={18} /><span>{t("Enviar WhatsApp")}<small>{t("Conversación directa")}</small></span><ExternalLink size={15} /></a><a href={`mailto:${contactInfo.email}`}><Mail size={18} /><span>{t("Enviar correo")}<small>{contactInfo.email}</small></span><ExternalLink size={15} /></a><button type="button" onClick={() => { setAssistantOpen(false); setCvOpen(true); }}><FileText size={18} /><span>{t("Ver CV")}<small>{t("Perfil profesional")}</small></span><ArrowRight size={15} /></button></div><p>{t("No es un chatbot: es un centro de accesos reales.")}</p></motion.div> : null}
       </AnimatePresence>
-      <button className={`assistant-toggle${assistantOpen ? " active" : ""}`} type="button" onClick={() => setAssistantOpen((value) => !value)} aria-label={assistantOpen ? "Cerrar accesos rápidos" : "Abrir accesos rápidos"} aria-expanded={assistantOpen}><span>{assistantOpen ? <X /> : <MessageCircle />}</span><i aria-hidden="true" /></button>
-      <AnimatePresence>{showTop ? <motion.button className="back-to-top" type="button" aria-label="Volver arriba" onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><ArrowUp size={18} /></motion.button> : null}</AnimatePresence>
+      <button className={`assistant-toggle${assistantOpen ? " active" : ""}`} type="button" onClick={() => setAssistantOpen((value) => !value)} aria-label={assistantOpen ? t("Cerrar accesos rápidos") : t("Abrir accesos rápidos")} aria-expanded={assistantOpen}><span>{assistantOpen ? <X /> : <MessageCircle />}</span><i aria-hidden="true" /></button>
+      <AnimatePresence>{showTop ? <motion.button className="back-to-top" type="button" aria-label={t("Volver arriba")} onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><ArrowUp size={18} /></motion.button> : null}</AnimatePresence>
 
       <AnimatePresence>{selectedProject ? <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} /> : null}</AnimatePresence>
       <AnimatePresence>{cvOpen ? <CvModal onClose={() => setCvOpen(false)} /> : null}</AnimatePresence>

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import ts from "typescript";
 
 // Compruebo la versión compilada para detectar errores que no aparecen al revisar archivos aislados.
 async function render() {
@@ -54,7 +55,7 @@ test("publica el portafolio real con sus secciones principales", async () => {
 test("mantiene protegidas las salidas externas y los datos estructurados", async () => {
   const [component, page, gitignore, portfolio, captures] = await Promise.all([
     readFile(new URL("../components/portfolio-site.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/home-page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../.gitignore", import.meta.url), "utf8"),
     readFile(new URL("../data/portfolio.ts", import.meta.url), "utf8"),
     readFile(new URL("../data/project-captures.ts", import.meta.url), "utf8"),
@@ -95,4 +96,30 @@ test("publica el currículum en PDF y Word", async () => {
     access(new URL("../public/documents/cv-juan-david-idarraga.pdf", import.meta.url)),
     access(new URL("../public/documents/cv-juan-david-idarraga.docx", import.meta.url)),
   ]);
+});
+
+test("tiene traducción al inglés para todo el contenido editable", async () => {
+  const load = async (path, require) => {
+    const source = await readFile(new URL(path, import.meta.url), "utf8");
+    const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ESNext } });
+    const compiled = { exports: {} };
+    new Function("module", "exports", "require", outputText)(compiled, compiled.exports, require);
+    return compiled.exports;
+  };
+  const captures = await load("../data/project-captures.ts", () => ({}));
+  const content = await load("../data/portfolio.ts", () => captures);
+  const { english } = await load("../data/en.ts", () => ({}));
+  // Estos campos no son texto para leer: identificadores, rutas, datos de contacto y nombres propios.
+  const skip = new Set(["id", "slug", "src", "coverSrc", "demoUrl", "codeUrl", "href", "logoPath", "icon", "shortCode", "visual", "format", "stack", "email", "phone", "instagramUrl", "whatsappNumber", "location", "handle", "issuer", "socialLinks"]);
+  const missing = new Set();
+  const walk = (value, key) => {
+    if (skip.has(key)) return;
+    if (typeof value === "string") {
+      if (!(value in english)) missing.add(value);
+    } else if (value && typeof value === "object") {
+      for (const [name, child] of Object.entries(value)) walk(child, Array.isArray(value) ? key : name);
+    }
+  };
+  for (const [name, value] of Object.entries(content)) walk(value, name);
+  assert.deepEqual([...missing], []);
 });

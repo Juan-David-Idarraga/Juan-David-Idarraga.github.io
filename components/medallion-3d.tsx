@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useLocale } from "@/lib/i18n";
 import type { MedallionHandle } from "@/lib/medallion-scene";
 
 type Medallion3DProps = {
@@ -12,6 +13,7 @@ type Medallion3DProps = {
 // Muestro primero el logo en imagen y lo reemplazo por el medallón 3D cuando está listo.
 // Si el navegador no tiene WebGL o el equipo es muy lento, la imagen se queda.
 export function Medallion3D({ active, reduceMotion, fallback }: Medallion3DProps) {
+  const { t } = useLocale();
   const stageRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<MedallionHandle | null>(null);
   const activeRef = useRef(active);
@@ -53,7 +55,7 @@ export function Medallion3D({ active, reduceMotion, fallback }: Medallion3DProps
   }, [active]);
 
   return (
-    <div className={`medallion${ready ? " medallion--ready" : ""}`} role="img" aria-label="Medallón 3D con el logo de Juan David Idarraga">
+    <div className={`medallion${ready ? " medallion--ready" : ""}`} role="img" aria-label={t("Medallón 3D con el logo de Juan David Idarraga")}>
       <div className="medallion__fallback">{fallback}</div>
       <div className="medallion__stage" ref={stageRef} />
     </div>
