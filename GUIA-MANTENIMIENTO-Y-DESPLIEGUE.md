@@ -25,7 +25,7 @@ La regla más importante es no escribir contenido personal directamente dentro d
 4. Uso WebP, un ancho aproximado de 1600 px para escritorio y un peso ideal menor a 500 KB.
 5. No incluyo contraseñas, tokens, datos de clientes, correos privados ni información real visible en las capturas.
 
-Cuando la captura existe, el sitio la muestra dentro del recorrido. Si la ruta está equivocada o el archivo todavía no existe, la tarjeta conserva el mockup animado actual.
+Si la ruta de una captura está equivocada, `npm test` lo avisa. La misma prueba cuenta las capturas: al agregar o quitar una, actualizo el total en `tests/rendered-html.test.mjs`.
 
 ### Paso 2: agrego el contenido
 
@@ -55,7 +55,8 @@ Después importo esa lista en `data/portfolio.ts`, busco `export const projects`
   category: "Operaciones · Inventario",
   status: "Activo",
   shortDescription: "Control de existencias, movimientos y alertas en tiempo real.",
-  fullDescription: "Explico aquí el alcance completo del producto.",
+  lead: "Una sola frase que explica qué es.",
+  highlights: ["Primera idea clave.", "Segunda idea clave.", "Tercera idea clave."],
   problem: "Describo el problema que tenía el negocio.",
   solution: "Describo cómo lo resolví y qué decisiones tomé.",
   focus: "Indico el resultado principal: tiempo, precisión, ventas o control.",
@@ -66,29 +67,41 @@ Después importo esa lista en `data/portfolio.ts`, busco `export const projects`
   ],
   stack: ["Next.js", "TypeScript", "Supabase"],
   captures: inventarioCaptures,
+  cover: "inventario",
   demoUrl: "https://mi-demo.com",
   codeUrl: "https://github.com/mi-usuario/mi-repositorio",
   featured: true,
   private: false,
-  visual: "web",
 },
 ```
 
 Opciones importantes:
 
 - `status`: solo admite `En desarrollo`, `Activo` o `Concepto`.
-- `visual`: puede ser `pos`, `web` o `mobile` y define el mockup de respaldo.
+- `lead` y `highlights`: son la pestaña Resumen del caso de estudio.
+- `cover`: nombre de la portada. Deben existir `public/covers/<cover>-es.webp`, `-en.webp` y `-movil.webp`.
+- El orden del arreglo es el orden del carrusel. Una prueba lo comprueba.
 - `private: true`: muestra que el código es privado.
-- `demoUrl`: si lo omito, aparece “En desarrollo”.
+- `demoUrl`: si lo omito, no aparece el botón del sitio en vivo.
 - `codeUrl`: si el código es privado, lo omito por completo.
-- La captura con el menor valor de `order` se utiliza como portada de la tarjeta.
+- `phoneSources`: en una captura, lista opcional de imágenes que la reemplazan en teléfonos.
 - `format` admite `desktop` o `mobile` y ajusta la proporción del visor.
 
-### Paso 3: agrego textos, tecnologías o servicios
+### Paso 3: genero la portada
+
+Agrego el proyecto a la lista de `scripts/portadas.mjs` (color, título, frase en ambos idiomas, etiquetas y maquetas) y ejecuto:
+
+```bash
+node scripts/portadas.mjs inventario
+```
+
+El comando necesita Google Chrome y crea las tres versiones. Todo texto nuevo del sitio lleva además su traducción en `data/en.ts`.
+
+### Paso 4: agrego textos, tecnologías o servicios
 
 En `data/portfolio.ts` edito las listas `technologies`, `services`, `principles` o `processSteps`. Copio un elemento existente, cambio sus valores y respeto los nombres de las propiedades. TypeScript me avisará si escribo una opción no permitida.
 
-### Paso 4: agrego código sin exponer información sensible
+### Paso 5: agrego código sin exponer información sensible
 
 El código fuente de cada proyecto debe vivir en su propio repositorio de GitHub. En el portafolio solo agrego `codeUrl`. Antes de publicarlo reviso que no existan:
 

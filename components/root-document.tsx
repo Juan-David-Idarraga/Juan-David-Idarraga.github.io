@@ -44,9 +44,9 @@ export function buildMetadata(locale: Locale): Metadata {
       type: "website",
       locale: ogLocale,
       siteName: "Juan David Idarraga Bolaños",
-      images: [{ url: "/og.png", width: 1746, height: 910, alt: imageAlt }],
+      images: [{ url: "/og.jpg", width: 1746, height: 910, alt: imageAlt }],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/og.jpg"] },
     icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
   };
 }

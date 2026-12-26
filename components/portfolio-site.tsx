@@ -2,20 +2,16 @@
 
 import {
   type FormEvent,
-  type PointerEvent as ReactPointerEvent,
   type ReactNode,
   useEffect,
-  useRef,
   useState,
 } from "react";
-import Image from "next/image";
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
   useScroll,
   useSpring,
-  useTransform,
 } from "motion/react";
 import {
   ArrowDown,
@@ -23,31 +19,26 @@ import {
   ArrowUp,
   BarChart3,
   Bot,
-  Box,
   BriefcaseBusiness,
   Camera,
   Check,
   ChevronLeft,
   ChevronRight,
   CircleDot,
-  ClipboardCheck,
   Code2,
   Copy,
   Database,
   Download,
   ExternalLink,
   FileText,
-  Gauge,
   Globe2,
   Layers3,
   LayoutDashboard,
-  LockKeyhole,
   Mail,
   MapPin,
   Menu,
   MessageCircle,
   MonitorSmartphone,
-  Network,
   PanelTop,
   Pause,
   Phone,
@@ -82,8 +73,11 @@ import { CV_PATH, CV_WORD_PATH, whatsappUrl } from "@/lib/constants";
 import { LocaleContext, useLocale, type Locale } from "@/lib/i18n";
 import type { Project } from "@/types/portfolio";
 import { useActiveSection } from "@/hooks/use-active-section";
-import { Medallion3D } from "@/components/medallion-3d";
+import { CaseStudy } from "@/components/case-study";
 import { OrderJourney } from "@/components/order-journey";
+import { FigureSlot, ParticleField } from "@/components/particle-field";
+import { ProjectCarousel } from "@/components/project-carousel";
+import { ModalShell } from "@/components/ui/modal-shell";
 import { SectionHeading } from "@/components/ui/section-heading";
 
 const sectionIds = navigation.map((item) => item.href.slice(1));
@@ -157,354 +151,8 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function ModalShell({
-  children,
-  onClose,
-  labelId,
-  wide = false,
-}: {
-  children: ReactNode;
-  onClose: () => void;
-  labelId: string;
-  wide?: boolean;
-}) {
-  const { t } = useLocale();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    // Encierro el foco dentro del modal y lo devuelvo al elemento anterior al cerrarlo.
-    previousFocus.current = document.activeElement as HTMLElement;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const focusable = panelRef.current?.querySelector<HTMLElement>(
-      "button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
-    );
-    focusable?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key !== "Tab" || !panelRef.current) return;
-      const items = Array.from(
-        panelRef.current.querySelectorAll<HTMLElement>(
-          "button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
-        ),
-      ).filter((item) => !item.hasAttribute("disabled"));
-      if (!items.length) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-      previousFocus.current?.focus();
-    };
-  }, [onClose]);
-
-  return (
-    <motion.div
-      className="modal-backdrop"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <motion.div
-        ref={panelRef}
-        className={`modal-panel${wide ? " modal-panel--wide" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={labelId}
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.98 }}
-        transition={{ duration: 0.25 }}
-      >
-        <button className="modal-close" type="button" onClick={onClose} aria-label={t("Cerrar ventana")}>
-          <X size={20} />
-        </button>
-        {children}
-      </motion.div>
-    </motion.div>
-  );
-}
-
-function ProjectVisual({ project, compact = false }: { project: Project; compact?: boolean }) {
-  const { t } = useLocale();
-  // Elijo la portada de forma explícita para mantener independiente el orden narrativo de cada galería.
-  const firstCapture = project.captures.reduce(
-    (current, capture) => (!current || capture.order < current.order ? capture : current),
-    project.captures[0],
-  );
-  const coverCapture = project.captures.find((capture) => capture.src === project.coverSrc) ?? firstCapture;
-  const imageSource = coverCapture?.src;
-  const [imageLoaded, setImageLoaded] = useState(false);
-
-  // Mantengo el mockup como respaldo y muestro mi captura real únicamente cuando terminó de cargar.
-  if (project.visual === "mobile") {
-    // En las apps móviles muestro tres pantallas reales dentro de teléfonos en 3D.
-    return (
-      <div className={`project-visual project-visual--phones${compact ? " project-visual--compact" : ""}`}>
-        {project.captures.slice(0, 3).map((capture, index) => (
-          <div className={`phone phone--${["center", "left", "right"][index]}`} key={capture.src}>
-            <Image unoptimized src={capture.src} alt={t(capture.alt)} width={390} height={844} />
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <div className={`project-visual${compact ? " project-visual--compact" : ""}`} aria-label={`${t("Mockup conceptual de")} ${t(project.title)}`}>
-      <div className="browser-frame">
-        <div className="browser-bar"><i /><i /><i /><span>{project.slug}</span></div>
-        {project.visual === "pos" ? (
-          <div className="pos-ui">
-            <aside><Box size={17} /><span /><span /><span /><span /></aside>
-            <main>
-              <div className="mockup-title"><span>{t("Control de operación")}</span><b>{t("Turno activo")}</b></div>
-              <div className="metric-row"><i /><i /><i /></div>
-              <div className="order-grid"><span /><span /><span /><span /></div>
-            </main>
-          </div>
-        ) : (
-          <div className="web-ui">
-            <div className="web-nav"><span>{t("Fundación")}</span><i /><i /><i /></div>
-            <div className="web-hero-mini"><span>{t("Bienestar que conecta")}</span><b>{t("Una comunidad presente")}</b><i /></div>
-            <div className="web-cards"><span /><span /><span /></div>
-          </div>
-        )}
-      </div>
-      {imageSource ? <Image unoptimized className={`project-capture${imageLoaded ? " loaded" : ""}`} src={imageSource} alt={t(coverCapture.alt)} width={1600} height={900} onLoad={() => setImageLoaded(true)} /> : null}
-    </div>
-  );
-}
-
-// Guardo la posición del mouse en variables CSS para mover la luz y la imagen de la tarjeta.
-function trackPointer(event: ReactPointerEvent<HTMLElement>) {
-  if (event.pointerType !== "mouse") return;
-  const bounds = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - bounds.left) / bounds.width;
-  const y = (event.clientY - bounds.top) / bounds.height;
-  event.currentTarget.style.setProperty("--light-x", `${x * 100}%`);
-  event.currentTarget.style.setProperty("--light-y", `${y * 100}%`);
-  event.currentTarget.style.setProperty("--shift-x", `${(x - 0.5) * 18}px`);
-  event.currentTarget.style.setProperty("--shift-y", `${(y - 0.5) * 12}px`);
-}
-
-const projectFilters: Array<{ label: string; value: Project["visual"] | "all" }> = [
-  { label: "Todos", value: "all" },
-  { label: "Sistemas de venta", value: "pos" },
-  { label: "Sitios y plataformas", value: "web" },
-  { label: "Apps móviles", value: "mobile" },
-];
-
 // La cinta repite solo tecnologías que uso en los proyectos publicados.
 const stackRibbon = Array.from(new Set(projects.flatMap((project) => project.stack)));
-
-function ProjectCard({ project, onOpen }: { project: Project; onOpen: (project: Project) => void }) {
-  const { t } = useLocale();
-  const reduceMotion = useReducedMotion();
-  return (
-    <motion.article
-      className="project-card"
-      onPointerMove={trackPointer}
-      initial={reduceMotion ? false : { opacity: 0, y: 90, rotateY: project.visual === "mobile" ? -18 : 18, scale: 0.9, clipPath: "polygon(8% 0, 100% 0, 92% 100%, 0 100%)" }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, rotateY: 0, scale: 1, clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" }}
-      animate={reduceMotion ? { opacity: 1, y: 0, rotateY: 0, scale: 1, clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)" } : undefined}
-      viewport={{ once: true, amount: 0.18 }}
-      whileHover={reduceMotion ? undefined : { y: -9, rotateX: 1.5, scale: 1.008 }}
-      transition={{ type: "spring", stiffness: 100, damping: 17, mass: 0.9 }}
-    >
-      <div className="project-card__visual">
-        <ProjectVisual project={project} compact />
-        <span className={`status-pill status-pill--${project.status === "Activo" ? "active" : "progress"}`}>
-          <span aria-hidden="true" />{t(project.status)}
-        </span>
-      </div>
-      <div className="project-card__body">
-        <p className="project-category">{t(project.category)}</p>
-        <h3>{t(project.title)}</h3>
-        <p>{t(project.shortDescription)}</p>
-        {project.stack.length ? (
-          <div className="stack-list" aria-label={t("Tecnologías verificadas")}>
-            {project.stack.map((item) => <span key={item}>{item}</span>)}
-          </div>
-        ) : null}
-        <div className="project-card__actions">
-          <div className="project-card__links">
-            {project.demoUrl ? (
-              <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">
-                {t("Ver sitio en vivo")} <ExternalLink size={16} />
-              </a>
-            ) : null}
-            <button className="text-button" type="button" onClick={() => onOpen(project)}>
-              {t("Ver caso de estudio")} <ArrowRight size={16} />
-            </button>
-          </div>
-          <span className="project-availability">
-            {project.private ? <><LockKeyhole size={14} /> {t("Código privado")}</> : null}
-            {!project.demoUrl ? <><Gauge size={14} /> {t("En desarrollo")}</> : null}
-          </span>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-function ProjectGallery({ project }: { project: Project }) {
-  const { t } = useLocale();
-  const captures = [...project.captures].sort((first, second) => first.order - second.order);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const reduceMotion = useReducedMotion();
-  const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const touchStartX = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (captures.length <= 1) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        setActiveIndex((current) => (current + 1) % captures.length);
-      }
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        setActiveIndex((current) => (current - 1 + captures.length) % captures.length);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [captures.length]);
-
-  useEffect(() => {
-    thumbnailRefs.current[activeIndex]?.scrollIntoView({
-      behavior: reduceMotion ? "auto" : "smooth",
-      block: "nearest",
-      inline: "center",
-    });
-  }, [activeIndex, reduceMotion]);
-
-  if (captures.length <= 1) return null;
-
-  const activeCapture = captures[activeIndex];
-  const goToCapture = (index: number) => {
-    setActiveIndex((index + captures.length) % captures.length);
-  };
-
-  return (
-    <section className="project-gallery" aria-label={`${t("Galería de")} ${t(project.title)}`}>
-      <div className="project-gallery__header">
-        <div><span>{t("Recorrido del producto")}</span><h3>{t("Pantallas reales del sistema")}</h3></div>
-        <strong>{String(activeIndex + 1).padStart(2, "0")} / {String(captures.length).padStart(2, "0")}</strong>
-      </div>
-      <div
-        className={`project-gallery__stage project-gallery__stage--${activeCapture.format}`}
-        onTouchStart={(event) => {
-          touchStartX.current = event.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(event) => {
-          if (touchStartX.current === null) return;
-          const difference = (event.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
-          touchStartX.current = null;
-          if (Math.abs(difference) < 48) return;
-          goToCapture(activeIndex + (difference < 0 ? 1 : -1));
-        }}
-      >
-        <AnimatePresence initial={false}>
-          <motion.div key={activeCapture.src} initial={{ opacity: 0, x: 28, scale: 0.98 }} animate={{ opacity: 1, x: 0, scale: 1 }} exit={{ opacity: 0, x: -28, scale: 0.98 }} transition={{ duration: 0.3 }}>
-            <Image
-              unoptimized
-              src={activeCapture.src}
-              alt={t(activeCapture.alt)}
-              width={1600}
-              height={900}
-              loading={activeIndex === 0 ? "eager" : "lazy"}
-              sizes="(max-width: 760px) calc(100vw - 52px), 960px"
-            />
-          </motion.div>
-        </AnimatePresence>
-      </div>
-      <div className="project-gallery__details">
-        <motion.div
-          key={activeCapture.src}
-          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.22 }}
-          aria-live="polite"
-        >
-          <span>{t("Pantalla actual")} · {t(activeCapture.module)}</span>
-          <h4>{t(activeCapture.title)}</h4>
-          <p>{t(activeCapture.description)}</p>
-        </motion.div>
-        <div className="project-gallery__navigation" aria-label={t("Navegar entre capturas")}>
-          <button type="button" onClick={() => goToCapture(activeIndex - 1)} aria-label={t("Ver captura anterior")}>
-            <ChevronLeft size={19} />
-          </button>
-          <button type="button" onClick={() => goToCapture(activeIndex + 1)} aria-label={t("Ver captura siguiente")}>
-            <ChevronRight size={19} />
-          </button>
-        </div>
-      </div>
-      <div className="project-gallery__thumbs" aria-label={t("Seleccionar captura")}>
-        {captures.map((capture, index) => (
-          <button
-            ref={(element) => { thumbnailRefs.current[index] = element; }}
-            type="button"
-            key={capture.src}
-            className={index === activeIndex ? "active" : ""}
-            onClick={() => goToCapture(index)}
-            aria-label={`${t("Ver")} ${t(capture.title)}`}
-            aria-pressed={index === activeIndex}
-            aria-current={index === activeIndex ? "true" : undefined}
-          >
-            <Image unoptimized src={capture.src} alt="" width={180} height={100} loading="lazy" />
-            <span>{String(index + 1).padStart(2, "0")}</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ProjectModal({ project, onClose }: { project: Project; onClose: () => void }) {
-  const { t } = useLocale();
-  return (
-    <ModalShell onClose={onClose} labelId="project-modal-title" wide>
-      <div className="project-modal">
-        <div className="project-modal__visual"><ProjectVisual project={project} /></div>
-        <div className="project-modal__content">
-          <span className="section-kicker"><span /> {t("Caso de estudio")}</span>
-          <h2 id="project-modal-title">{t(project.title)}</h2>
-          <p className="project-modal__lead">{t(project.fullDescription)}</p>
-          <div className="case-grid">
-            <div><span>{t("El problema")}</span><p>{t(project.problem)}</p></div>
-            <div><span>{t("La solución")}</span><p>{t(project.solution)}</p></div>
-          </div>
-          <blockquote>{t(project.focus)}</blockquote>
-          <div className="feature-list">
-            {project.features.map((feature) => <span key={feature}><Check size={15} />{t(feature)}</span>)}
-          </div>
-          <div className="modal-actions">
-            {project.demoUrl ? <a className="button button--gold" href={project.demoUrl} target="_blank" rel="noreferrer">{t("Ver sitio en vivo")} <ExternalLink size={16} /></a> : <span className="button button--disabled"><Gauge size={16} /> {t("En desarrollo")}</span>}
-            {project.codeUrl ? <a className="button button--ghost" href={project.codeUrl} target="_blank" rel="noreferrer">{t("Ver código")} <Code2 size={16} /></a> : <span className="button button--disabled"><LockKeyhole size={16} /> {t("Código privado")}</span>}
-          </div>
-        </div>
-        <ProjectGallery project={project} />
-      </div>
-    </ModalShell>
-  );
-}
 
 function CvModal({ onClose }: { onClose: () => void }) {
   const { t } = useLocale();
@@ -518,7 +166,7 @@ function CvModal({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <ModalShell onClose={onClose} labelId="cv-modal-title" wide>
+    <ModalShell onClose={onClose} labelId="cv-modal-title" variant="wide">
       <div className="cv-modal">
         <div className="cv-modal__header">
           <BrandMark compact />
@@ -683,7 +331,6 @@ function PortfolioContent() {
   const servicesInView = useSectionVisibility("servicios");
   const methodInView = useSectionVisibility("metodologia");
   const journeyInView = useSectionVisibility("recorrido");
-  const [projectFilter, setProjectFilter] = useState<Project["visual"] | "all">("all");
   const activeSection = useActiveSection(sectionIds);
   const [menuOpen, setMenuOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
@@ -700,9 +347,8 @@ function PortfolioContent() {
   const [copied, setCopied] = useState(false);
   const [showTop, setShowTop] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { scrollYProgress, scrollY } = useScroll();
+  const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
-  const heroParallax = useTransform(scrollY, [0, 800], [0, 120]);
 
   const activeTechnologySlide = technologySlides[techSlideIndex];
   const activeService = services[serviceIndex];
@@ -800,6 +446,7 @@ function PortfolioContent() {
 
   return (
     <>
+      <ParticleField active={pageVisible && !selectedProject && !cvOpen} reduceMotion={Boolean(reduceMotion)} />
       <motion.div className="scroll-progress" style={{ scaleX: progress }} />
       <header className={`site-header${scrolled ? " site-header--scrolled" : ""}`}>
         <a className="brand-link" href="#inicio" aria-label={t("Ir al inicio")}><BrandMark compact /><span><b>Juan David</b><small>{t("Software & datos")}</small></span></a>
@@ -827,8 +474,6 @@ function PortfolioContent() {
 
       <main>
         <section className="hero" id="inicio">
-          <div className="circuit-field" aria-hidden="true"><i /><i /><i /><i /><i /><i /></div>
-          <motion.div className="hero-glow" style={reduceMotion ? undefined : { y: heroParallax }} aria-hidden="true" />
           <div className="hero__content">
             <div className="hero__copy">
               <motion.span className="hero-eyebrow" initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>{t(personalInfo.eyebrow)}<span /></motion.span>
@@ -848,16 +493,7 @@ function PortfolioContent() {
                 <span><Terminal size={16} /> {t("Tecnología")}</span><i /><span><BriefcaseBusiness size={16} /> {t("Operación")}</span><i /><span><BarChart3 size={16} /> {t("Datos")}</span>
               </motion.div>
             </div>
-            <motion.div className="hero__visual" initial={reduceMotion ? false : { opacity: 0, scale: 0.92, rotate: -2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.9, delay: 0.25 }}>
-              <div className="orbital-system">
-                <span className="orbit orbit--one" /><span className="orbit orbit--two" /><span className="orbit orbit--three" />
-                <div className="hero-brand"><Medallion3D active={heroInView && pageVisible} reduceMotion={Boolean(reduceMotion)} fallback={<BrandMark />} /></div>
-                <div className="orbit-tag orbit-tag--top"><Network size={15} /><span>{t("Arquitectura")}<b>{t("Escalable")}</b></span></div>
-                <div className="orbit-tag orbit-tag--right"><Database size={15} /><span>{t("Datos")}<b>{t("Conectados")}</b></span></div>
-                <div className="orbit-tag orbit-tag--bottom"><ClipboardCheck size={15} /><span>{t("Operación")}<b>{t("Controlada")}</b></span></div>
-                <i className="node node--one" /><i className="node node--two" /><i className="node node--three" /><i className="node node--four" />
-              </div>
-            </motion.div>
+            <div className="hero__visual"><FigureSlot name="logo" label={t("Logo de Juan David Idarraga formado por partículas")} /></div>
           </div>
           <a className="scroll-cue" href="#sobre-mi"><span>{t("Explorar")}</span><i><ArrowDown size={15} /></i></a>
         </section>
@@ -885,29 +521,22 @@ function PortfolioContent() {
 
         <section className="section section--projects" id="proyectos">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("02 · Trabajo seleccionado")} title={t("Proyectos destacados")} description={t("Soluciones pensadas desde el problema operativo hasta la experiencia final.")} /></Reveal>
-            <div className="project-filters" role="group" aria-label={t("Filtrar proyectos")}>
-              {projectFilters.map((filter) => (
-                <button type="button" key={filter.value} className={filter.value === projectFilter ? "active" : ""} aria-pressed={filter.value === projectFilter} onClick={() => setProjectFilter(filter.value)}>
-                  {t(filter.label)}<span>{filter.value === "all" ? projects.length : projects.filter((project) => project.visual === filter.value).length}</span>
-                </button>
-              ))}
-            </div>
-            <div className="projects-grid">{projects.filter((project) => project.featured && (projectFilter === "all" || project.visual === projectFilter)).map((project) => <ProjectCard key={project.id} project={project} onOpen={setSelectedProject} />)}</div>
+            <Reveal><SectionHeading eyebrow={t("02 · Trabajo seleccionado")} figure="equipo" title={t("Proyectos destacados")} description={t("Soluciones pensadas desde el problema operativo hasta la experiencia final.")} /></Reveal>
+            <ProjectCarousel projects={projects.filter((project) => project.featured)} enabled={!selectedProject && !cvOpen && !menuOpen} onOpen={setSelectedProject} />
             <Reveal className="project-note"><CircleDot size={17} /><p>{t("Cada caso de estudio incluye capturas reales, ordenadas según el recorrido operativo de su sistema.")}</p></Reveal>
           </div>
         </section>
 
         <section className="section section--journey" id="recorrido">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("03 · En acción")} title={t("Un pedido, de principio a fin")} description={t("Así se conectan los sistemas de venta que construyo: cada pantalla recibe lo que necesita, sin repetir datos.")} /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("03 · En acción")} figure="chat" title={t("Un pedido, de principio a fin")} description={t("Así se conectan los sistemas de venta que construyo: cada pantalla recibe lo que necesita, sin repetir datos.")} /></Reveal>
             <OrderJourney active={journeyInView && pageVisible} />
           </div>
         </section>
 
         <section className="section section--technologies" id="tecnologias">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("04 · Capacidades")} title={t("Stack tecnológico")} description={t("Un ecosistema que se mueve conmigo: cada grupo reúne herramientas que utilizo para resolver una parte distinta del producto.")} /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("04 · Capacidades")} figure="datos" title={t("Stack tecnológico")} description={t("Un ecosistema que se mueve conmigo: cada grupo reúne herramientas que utilizo para resolver una parte distinta del producto.")} /></Reveal>
             <Reveal className="technology-showcase">
               <div className="technology-showcase__ambient" aria-hidden="true"><i /><i /><i /></div>
               <div className="technology-showcase__header">
@@ -1086,7 +715,7 @@ function PortfolioContent() {
 
         <section className="section section--contact" id="contacto">
           <div className="section-shell">
-            <Reveal><SectionHeading eyebrow={t("07 · Contacto")} title={t("Hablemos de tu proyecto")} description={t("Si tienes un proyecto en mente o buscas un desarrollador comprometido, analítico y resolutivo, conversemos.")} /></Reveal>
+            <Reveal><SectionHeading eyebrow={t("07 · Contacto")} figure="sobre" title={t("Hablemos de tu proyecto")} description={t("Si tienes un proyecto en mente o buscas un desarrollador comprometido, analítico y resolutivo, conversemos.")} /></Reveal>
             <div className="contact-layout">
               <Reveal className="contact-cards">
                 <a href={`mailto:${contactInfo.email}`} className="contact-card"><span><Mail size={20} /></span><div><small>{t("Correo")}</small><b>{contactInfo.email}</b></div><ArrowRight size={17} /></a>
@@ -1116,7 +745,7 @@ function PortfolioContent() {
       <button className={`assistant-toggle${assistantOpen ? " active" : ""}`} type="button" onClick={() => setAssistantOpen((value) => !value)} aria-label={assistantOpen ? t("Cerrar accesos rápidos") : t("Abrir accesos rápidos")} aria-expanded={assistantOpen}><span>{assistantOpen ? <X /> : <MessageCircle />}</span><i aria-hidden="true" /></button>
       <AnimatePresence>{showTop ? <motion.button className="back-to-top" type="button" aria-label={t("Volver arriba")} onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" })} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><ArrowUp size={18} /></motion.button> : null}</AnimatePresence>
 
-      <AnimatePresence>{selectedProject ? <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} /> : null}</AnimatePresence>
+      <AnimatePresence>{selectedProject ? <CaseStudy project={selectedProject} onClose={() => setSelectedProject(null)} /> : null}</AnimatePresence>
       <AnimatePresence>{cvOpen ? <CvModal onClose={() => setCvOpen(false)} /> : null}</AnimatePresence>
     </>
   );

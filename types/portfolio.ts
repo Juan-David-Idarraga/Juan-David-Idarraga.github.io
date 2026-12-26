@@ -26,6 +26,7 @@ export type PersonalInfo = {
 
 export type ProjectCapture = {
   src: string;
+  phoneSources?: string[];
   alt: string;
   title: string;
   description: string;
@@ -41,20 +42,20 @@ export type Project = {
   category: string;
   status: "En desarrollo" | "Activo" | "Concepto";
   shortDescription: string;
-  fullDescription: string;
+  lead: string;
+  highlights: string[];
   problem: string;
   solution: string;
   focus: string;
   features: string[];
   stack: string[];
   captures: ProjectCapture[];
-  coverSrc: string;
+  cover: string;
   demoUrl?: string;
   codeUrl?: string;
   date?: string;
   featured: boolean;
   private: boolean;
-  visual: "pos" | "web" | "mobile";
 };
 
 export type Technology = {
